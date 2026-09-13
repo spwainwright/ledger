@@ -1,6 +1,6 @@
 {
-  "name": "Ledger",
-  "short_name": "Ledger",
+  "name": "Fun Police",
+  "short_name": "Fun Police",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#F2F4F3",
