@@ -200,6 +200,7 @@
       </div>
       <div class="btn-row currency-row" id="spendCurrencyRow"></div>
       <div class="btn-row" id="spendCategoryRow" style="margin-top:8px;"></div>
+      <div class="sub-row" id="newCategoryRow" style="display:none;"></div>
       <div class="sub-row" id="spendAmountRow" style="display:none;">
         <div class="sub-row-label">Amount — <span id="spendSelectedLabel"></span></div>
         <div class="btn-row" id="spendAmountBtns"></div>
@@ -252,6 +253,7 @@
   <!-- REPORT VIEW -->
   <section class="view" id="view-report">
     <div id="reportContainer"></div>
+    <button id="copyReportBtn" class="btn" style="width:100%; margin-top:4px; background:var(--surface); border:1px solid var(--line); color:var(--ink);" onclick="copyReportForAnalysis()">📋 Copy this month's data for Claude</button>
   </section>
 
 </main>
@@ -297,7 +299,7 @@
     { key: 'short',  label: 'Short (25ml)',  units: 1   },
   ];
 
-  const SPEND_CATEGORIES = ['Eating & drinks out', 'Groceries', 'Transport', 'Flights', 'Clothes', 'Household', 'Other'];
+  const SPEND_CATEGORIES = ['Eating & drinks out', 'Groceries', 'Shopping', 'Entertainment', 'Transport', 'Holidays', 'Household', 'Bills', 'Personal care', 'Family', 'Other'];
 
   const CURRENCIES = [
     { key: 'DKK', label: 'kr' },
@@ -385,12 +387,35 @@
   function showUndoToast(entry) {
     const d = describeEntry(entry);
     const toast = document.getElementById('toast');
-    toast.innerHTML = `<span>Added ${d.icon} ${d.text} · ${d.meta}</span><button onclick="deleteEntry('${entry.id}'); hideToast();">UNDO</button>`;
+    const noteBtn = entry.type === 'spend' ? `<button onclick="openToastNote('${entry.id}')" style="margin-right:10px;">NOTE</button>` : '';
+    toast.innerHTML = `<span>Added ${d.icon} ${d.text} · ${d.meta}</span><span>${noteBtn}<button onclick="deleteEntry('${entry.id}'); hideToast();">UNDO</button></span>`;
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 4000);
   }
   function hideToast() { document.getElementById('toast').classList.remove('show'); }
+
+  function openToastNote(id) {
+    clearTimeout(toastTimer);
+    const toast = document.getElementById('toast');
+    toast.innerHTML = `<div class="inline-row" style="width:100%;">
+      <input type="text" id="toastNoteInput" placeholder="What was this for?" class="inline-input" style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.3); color:white;">
+      <button onclick="saveToastNote('${id}')" style="color:#F2C94C; font-weight:700;">SAVE</button>
+    </div>`;
+    const input = document.getElementById('toastNoteInput');
+    input.focus();
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') saveToastNote(id); });
+  }
+  function saveToastNote(id) {
+    const input = document.getElementById('toastNoteInput');
+    const val = input ? input.value.trim() : '';
+    if (val) {
+      const entries = loadEntries();
+      const idx = entries.findIndex(e => e.id === id);
+      if (idx > -1) { entries[idx].comment = val; saveEntries(entries); renderRecentList(); }
+    }
+    hideToast();
+  }
 
   function renderRecentList() {
     const entries = loadEntries().slice().sort((a,b) => b.ts - a.ts).slice(0, 6);
@@ -399,11 +424,41 @@
     list.innerHTML = entries.map(e => {
       const d = describeEntry(e);
       const time = new Date(e.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+      if (e.id === noteEditingId) {
+        const existing = e.comment ? e.comment.replace(/"/g, '&quot;') : '';
+        return `<div class="recent-row" style="flex-direction:column; align-items:stretch;">
+          <span class="recent-desc" style="margin-bottom:6px;">${d.icon} ${d.text} <span class="recent-meta">${d.meta}</span></span>
+          <div class="inline-row">
+            <input type="text" id="editNoteInput" class="inline-input" placeholder="What was this for?" value="${existing}">
+            <button class="btn small" onclick="saveEditedNote('${e.id}')">Save</button>
+          </div>
+        </div>`;
+      }
+
+      const noteBtn = e.type === 'spend' ? `<button class="recent-del" onclick="editNoteFor('${e.id}')">📝</button>` : '';
       return `<div class="recent-row">
-        <span class="recent-desc">${d.icon} ${d.text} <span class="recent-meta">${d.meta} · ${time}</span></span>
-        <button class="recent-del" onclick="deleteEntry('${e.id}')">×</button>
+        <span class="recent-desc">${d.icon} ${d.text} <span class="recent-meta">${d.meta} · ${time}</span>${e.comment ? `<br><span class="recent-meta" style="font-style:italic;">"${e.comment}"</span>` : ''}</span>
+        <span style="display:flex; align-items:center;">${noteBtn}<button class="recent-del" onclick="deleteEntry('${e.id}')">×</button></span>
       </div>`;
     }).join('');
+
+    if (noteEditingId) {
+      const input = document.getElementById('editNoteInput');
+      if (input) { input.focus(); input.selectionStart = input.value.length; input.addEventListener('keydown', ev => { if (ev.key === 'Enter') saveEditedNote(noteEditingId); }); }
+    }
+  }
+
+  let noteEditingId = null;
+  function editNoteFor(id) { noteEditingId = id; renderRecentList(); }
+  function saveEditedNote(id) {
+    const input = document.getElementById('editNoteInput');
+    const val = input ? input.value.trim() : '';
+    const entries = loadEntries();
+    const idx = entries.findIndex(e => e.id === id);
+    if (idx > -1) { entries[idx].comment = val; saveEntries(entries); }
+    noteEditingId = null;
+    renderRecentList();
   }
 
   // ---------- inline custom-amount input (no browser prompt()) ----------
@@ -424,6 +479,24 @@
     const input = document.getElementById(rowId + '_input');
     const num = parseFloat(input.value);
     if (!isNaN(num) && num > 0) inlineSubmitHandlers[rowId](num);
+  }
+
+  function openTextInputRow(rowId, placeholder, submitFn) {
+    const row = document.getElementById(rowId);
+    row.style.display = 'block';
+    row.innerHTML = `<div class="inline-row">
+      <input type="text" id="${rowId}_input" placeholder="${placeholder}" class="inline-input">
+      <button class="btn small" onclick="submitTextRow('${rowId}')">Add</button>
+    </div>`;
+    inlineSubmitHandlers[rowId] = submitFn;
+    const input = document.getElementById(rowId + '_input');
+    input.focus();
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') submitTextRow(rowId); });
+  }
+  function submitTextRow(rowId) {
+    const input = document.getElementById(rowId + '_input');
+    const val = input.value.trim();
+    if (val) inlineSubmitHandlers[rowId](val);
   }
 
   // ---------- currency chip rows ----------
@@ -464,12 +537,29 @@
   }
 
   // ---------- spend: category then amount ----------
+  const CUSTOM_CATS_KEY = 'ledger_custom_categories_v1';
+  function loadCustomCategories() { return JSON.parse(localStorage.getItem(CUSTOM_CATS_KEY) || '[]'); }
+  function saveCustomCategories(cats) { localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(cats)); }
+
   let pendingCategory = null;
   function buildSpendCategoryRow() {
     const row = document.getElementById('spendCategoryRow');
-    row.innerHTML = SPEND_CATEGORIES.map(cat =>
-      `<button class="btn small" onclick="selectSpendCategory('${cat}')">${cat}</button>`
-    ).join('');
+    const allCats = SPEND_CATEGORIES.concat(loadCustomCategories());
+    row.innerHTML = allCats.map(cat =>
+      `<button class="btn small" onclick="selectSpendCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>`
+    ).join('') + `<button class="btn custom" onclick="openNewCategory()">+ New</button>`;
+  }
+  function openNewCategory() {
+    openTextInputRow('newCategoryRow', 'New category name', name => {
+      const customCats = loadCustomCategories();
+      if (!SPEND_CATEGORIES.includes(name) && !customCats.includes(name)) {
+        customCats.push(name);
+        saveCustomCategories(customCats);
+      }
+      document.getElementById('newCategoryRow').style.display = 'none';
+      buildSpendCategoryRow();
+      selectSpendCategory(name);
+    });
   }
   function selectSpendCategory(cat) {
     pendingCategory = cat;
@@ -709,13 +799,13 @@
       return entries.filter(e => e.type===type && e.ts >= d.getTime() && e.ts < next.getTime()).reduce((s,e) => s + toDkk(e, settings), 0);
     });
   }
-  function renderBarChart(totals, target) {
+  function renderBarChart(totals, target, days) {
     const max = Math.max(...totals, target, 1);
-    const dayLetters = ['M','T','W','T','F','S','S'];
     let targetPct = Math.min(100, (target / max) * 100);
     let bars = totals.map((v, i) => {
       const h = Math.max(2, (v / max) * 100);
-      return `<div class="bar-wrap"><div class="bar filled" style="height:${h}%;"></div><div class="bar-day">${dayLetters[i]}</div></div>`;
+      const letter = days ? days[i].toLocaleDateString('en-GB', { weekday: 'narrow' }) : '';
+      return `<div class="bar-wrap"><div class="bar filled" style="height:${h}%;"></div><div class="bar-day">${letter}</div></div>`;
     }).join('');
     return `<div class="barbox"><div class="target-line" style="bottom:${targetPct}%"></div>${bars}</div>`;
   }
@@ -727,6 +817,65 @@
         <div class="breakdown-track"><div class="breakdown-fill" style="width:${(val/max)*100}%;"></div></div>
         <div class="breakdown-val">${val}</div>
       </div>`).join('') + `</div>`;
+  }
+
+  // ---------- export report as text for Claude analysis ----------
+  function buildReportText() {
+    const entries = loadEntries();
+    const settings = loadSettings();
+    const weekStart = startOfWeek(new Date());
+    const monthStart = startOfMonth(new Date());
+
+    const alcoholWk = sumSince(entries, 'alcohol', weekStart, settings);
+    const exerciseWk = sumSince(entries, 'exercise', weekStart, settings);
+    const spendWk = sumSince(entries, 'spend', weekStart, settings);
+    const investMo = sumSince(entries, 'invest', monthStart, settings);
+    const reflectWk = sumSince(entries, 'reflect', weekStart, settings);
+
+    const weekSpendEntries = entries.filter(e => e.type==='spend' && e.ts >= weekStart.getTime());
+    const byCategory = {};
+    weekSpendEntries.forEach(e => { byCategory[e.category||'Other'] = (byCategory[e.category||'Other']||0) + toDkk(e, settings); });
+    const catLines = Object.entries(byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `  - ${k}: ${fmtKr(v)}`).join('\n');
+
+    const weekExerciseEntries = entries.filter(e => e.type==='exercise' && e.ts >= weekStart.getTime());
+    const cardioMin = weekExerciseEntries.filter(e=>e.mode==='cardio').reduce((s,e)=>s+e.amount,0);
+    const strengthMin = weekExerciseEntries.filter(e=>e.mode==='strength').reduce((s,e)=>s+e.amount,0);
+
+    const subs = loadSubs();
+    const subsTotalDkk = subs.reduce((s,x) => s + toDkk(x, settings), 0);
+
+    const notedThisMonth = entries
+      .filter(e => e.type === 'spend' && e.comment && e.ts >= monthStart.getTime())
+      .sort((a,b) => toDkk(b, settings) - toDkk(a, settings));
+    const notedLines = notedThisMonth.map(e => `  - ${e.category||'Other'} ${fmtCurrency(e.amount, e.currency||'DKK')} — "${e.comment}"`).join('\n');
+
+    const monthLabel = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+    return `Fun Police — snapshot (${monthLabel})
+
+ALCOHOL: ${alcoholWk.toFixed(1)} units this week (NHS guidance: ${NHS_ALCOHOL_WEEKLY}/week)
+EXERCISE: ${Math.round(exerciseWk)} min this week (guidance: ${NHS_EXERCISE_WEEKLY}/week) — cardio ${cardioMin}m, strength ${strengthMin}m
+SPEND: ${fmtKr(spendWk)} this week (budget ${fmtKr(settings.spendBudget)})
+By category this week:
+${catLines || '  (none logged yet)'}
+Subscriptions: ${fmtKr(subsTotalDkk)}/month (${subs.length} active)
+Notable spends this month (with notes):
+${notedLines || '  (none noted)'}
+INVESTING: ${fmtKr(investMo)} this month (target ${fmtKr(settings.investTarget)})
+REFLECT: ${formatMinutes(reflectWk)} this week (target ${formatMinutes(settings.reflectTarget)})`;
+  }
+
+  function copyReportForAnalysis() {
+    const text = buildReportText();
+    const btn = document.getElementById('copyReportBtn');
+    const original = btn.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✅ Copied — paste into a chat with Claude';
+      setTimeout(() => { btn.textContent = original; }, 3000);
+    }).catch(() => {
+      btn.textContent = '⚠️ Could not copy — try again';
+      setTimeout(() => { btn.textContent = original; }, 3000);
+    });
   }
 
   function renderReport() {
@@ -772,6 +921,16 @@
     const subsTotalDkk = subs.reduce((s,x) => s + toDkk(x, settings), 0);
     const subsNote = subs.length ? `📎 Subscriptions: ${fmtKr(subsTotalDkk)}/mo (${subs.length} active)` : '';
 
+    const notedThisMonth = entries
+      .filter(e => e.type === 'spend' && e.comment && e.ts >= monthStart.getTime())
+      .sort((a,b) => toDkk(b, settings) - toDkk(a, settings))
+      .slice(0, 15);
+    const notedHtml = notedThisMonth.length ? `
+      <div class="sub-row">
+        <div class="sub-row-label">🔍 Notable spends this month (biggest first)</div>
+        ${notedThisMonth.map(e => `<div class="recent-row"><span class="recent-desc">${e.category || 'Other'} <span class="recent-meta">${fmtCurrency(e.amount, e.currency||'DKK')}</span><br><span class="recent-meta" style="font-style:italic;">"${e.comment}"</span></span></div>`).join('')}
+      </div>` : '';
+
     const alcoholMsg = alcoholWk <= NHS_ALCOHOL_WEEKLY ? 'Within NHS guidance.' : `${(alcoholWk - NHS_ALCOHOL_WEEKLY).toFixed(1)} units over guidance — worth a lighter week next.`;
     const exerciseMsg = exerciseWk >= NHS_EXERCISE_WEEKLY ? 'Guidance met — nice work.' : `${NHS_EXERCISE_WEEKLY - exerciseWk} min short of the weekly guidance.`;
     const spendMsg = spendWk <= settings.spendBudget ? `${fmtKr(settings.spendBudget - spendWk)} left in this week's budget.` : `${fmtKr(spendWk - settings.spendBudget)} over budget this week.`;
@@ -785,7 +944,7 @@
       <div class="card report-card" style="--card-accent: var(--alcohol); --card-bg: var(--alcohol-bg);">
         <div class="report-title"><span class="name">🍺 Alcohol</span></div>
         <div class="report-total">${alcoholWk.toFixed(1)} <span>/ ${NHS_ALCOHOL_WEEKLY} units this week</span></div>
-        ${renderBarChart(alcoholDaily, NHS_ALCOHOL_WEEKLY)}
+        ${renderBarChart(alcoholDaily, NHS_ALCOHOL_WEEKLY, days)}
         <div class="report-note">${alcoholMsg}</div>
         ${drinkPairs.length ? renderBreakdown(drinkPairs) : ''}
       </div>
@@ -793,7 +952,7 @@
       <div class="card report-card" style="--card-accent: var(--exercise); --card-bg: var(--exercise-bg);">
         <div class="report-title"><span class="name">🏃 Exercise</span></div>
         <div class="report-total">${exerciseWk} <span>/ ${NHS_EXERCISE_WEEKLY} min this week</span></div>
-        ${renderBarChart(exerciseDaily, NHS_EXERCISE_WEEKLY)}
+        ${renderBarChart(exerciseDaily, NHS_EXERCISE_WEEKLY, days)}
         <div class="report-note">${exerciseMsg} · Cardio ${cardioMin}m, Strength ${strengthMin}m</div>
         ${activityPairs.length ? renderBreakdown(activityPairs) : ''}
       </div>
@@ -801,10 +960,11 @@
       <div class="card report-card" style="--card-accent: var(--spend); --card-bg: var(--spend-bg);">
         <div class="report-title"><span class="name">💷 Spend</span></div>
         <div class="report-total">${fmtKr(spendWk)} <span>/ ${settings.spendBudget} kr this week</span></div>
-        ${renderBarChart(spendDaily, settings.spendBudget)}
+        ${renderBarChart(spendDaily, settings.spendBudget, days)}
         <div class="report-note">${spendMsg}</div>
         ${spendPairs.length ? renderBreakdown(spendPairs) : ''}
         ${subsNote ? `<div class="report-note">${subsNote}</div>` : ''}
+        ${notedHtml}
       </div>
 
       <div class="card report-card" style="--card-accent: var(--invest); --card-bg: var(--invest-bg);">
@@ -816,7 +976,7 @@
       <div class="card report-card" style="--card-accent: var(--reflect); --card-bg: var(--reflect-bg);">
         <div class="report-title"><span class="name">🧭 Reflect</span></div>
         <div class="report-total">${formatMinutes(reflectWk)} <span>/ ${formatMinutes(settings.reflectTarget)} this week</span></div>
-        ${renderBarChart(reflectDaily, settings.reflectTarget)}
+        ${renderBarChart(reflectDaily, settings.reflectTarget, days)}
         <div class="report-note">${reflectMsg}</div>
       </div>
     `;
