@@ -17,17 +17,13 @@
     --bg: #F2F4F3;
     --surface: #FFFFFF;
     --line: #E1E5E2;
-
-    --alcohol: #B8622D;
-    --alcohol-bg: #FBEEE5;
-    --exercise: #3D7A5C;
-    --exercise-bg: #E9F3EE;
-    --spend: #2F5D8A;
-    --spend-bg: #E9EFF5;
-    --invest: #6B4C93;
-    --invest-bg: #F0EAF5;
-    --reflect: #A9821E;
-    --reflect-bg: #F7F0DE;
+    --amber: #B8622D;
+    --amber-bg: #FBEEE5;
+    --good: #3D7A5C;
+    --good-bg: #E9F3EE;
+    --warn: #D49A1F;
+    --bad: #B23A48;
+    --bad-bg: #F8E8EA;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -37,11 +33,12 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--ink);
-    padding-bottom: 84px;
+    padding-bottom: 90px;
     min-height: 100vh;
   }
+  button { font-family: inherit; }
 
-  header { padding: 28px 20px 12px; position: relative; }
+  header { padding: 26px 20px 10px; }
   header .date { font-size: 13px; color: var(--ink-soft); letter-spacing: 0.02em; }
   header h1 { font-family: Georgia, "Times New Roman", serif; font-size: 28px; margin: 2px 0 0; font-weight: 400; }
 
@@ -49,110 +46,114 @@
   .view { display: none; }
   .view.active { display: block; }
 
-  .card {
-    background: var(--surface);
-    border-radius: 14px;
-    padding: 16px 16px 14px;
-    margin-bottom: 14px;
-    border-left: 5px solid var(--card-accent, var(--line));
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  }
+  /* ---------- scoreboard ---------- */
+  .score { background: var(--ink); color: #fff; border-radius: 16px; padding: 18px 18px 16px; margin-bottom: 14px; }
+  .score-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .score-big { font-family: Georgia, serif; font-size: 46px; line-height: 1; }
+  .score-big span { font-size: 24px; color: rgba(255,255,255,0.55); }
+  .score-cap { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 6px; }
+  .streak { text-align: right; }
+  .streak-num { font-size: 30px; font-weight: 700; line-height: 1; }
+  .streak-num.zero { opacity: 0.45; }
+  .goal-bar { height: 8px; background: rgba(255,255,255,0.16); border-radius: 4px; margin-top: 16px; overflow: hidden; }
+  .goal-fill { height: 100%; background: #6FCF97; border-radius: 4px; transition: width .3s; }
+  .goal-row { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 7px; }
+  .score-msg { font-size: 13px; margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.92); line-height: 1.4; }
 
-  .card-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  /* ---------- cards ---------- */
+  .card { background: var(--surface); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .card-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
   .card-label { font-size: 15px; font-weight: 600; }
-  .card-progress { font-size: 13px; color: var(--ink-soft); }
-  .card-progress b { color: var(--ink); }
+  .card-sub { font-size: 12px; color: var(--ink-soft); }
 
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn {
-    flex: 1 1 auto; min-width: 64px; padding: 12px 10px; border: none; border-radius: 10px;
-    background: var(--card-bg, var(--bg)); color: var(--card-accent, var(--ink));
-    font-size: 14px; font-weight: 600; text-align: center;
+  .meter { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 6px; background: var(--good); transition: width .3s; }
+  .meter-fill.warn { background: var(--warn); }
+  .meter-fill.bad { background: var(--bad); }
+  .meter-row { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; }
+  .meter-row b { font-size: 20px; }
+  .meter-row .right { color: var(--ink-soft); align-self: flex-end; }
+  .meter-row .right.bad { color: var(--bad); font-weight: 600; }
+
+  /* ---------- drink buttons ---------- */
+  .abv-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .abv-label { font-size: 12px; color: var(--ink-soft); margin-right: 2px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; }
+  .chip.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .drink {
+    border: none; background: var(--amber-bg); color: var(--amber); border-radius: 12px;
+    padding: 13px 4px 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 66px; justify-content: center;
   }
-  .btn:active { transform: scale(0.96); }
-  .btn.selected { background: var(--card-accent, var(--ink)); color: white; }
-  .btn.custom { background: transparent; border: 1.5px dashed var(--line); color: var(--ink-soft); }
-  .btn.small { flex: 0 1 auto; padding: 9px 14px; font-size: 13px; }
-  .currency-row .btn.small { flex: 0 0 auto; padding: 6px 16px; font-size: 12px; }
+  .drink:active { transform: scale(0.96); }
+  .drink .d-name { font-size: 14px; font-weight: 700; }
+  .drink .d-sub { font-size: 11px; opacity: 0.85; }
+  .drink.custom { background: transparent; border: 1.5px dashed var(--line); color: var(--ink-soft); }
 
-  .sub-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
-  .sub-row-label { font-size: 12px; color: var(--ink-soft); margin-bottom: 6px; }
+  .custom-panel { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .inline-row { display: flex; gap: 8px; align-items: center; }
+  .inline-input { flex: 1; min-width: 0; padding: 11px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: var(--surface); color: var(--ink); }
+  .cu-units { font-size: 13px; font-weight: 700; color: var(--amber); white-space: nowrap; min-width: 62px; text-align: center; }
+  .btn-add { border: none; background: var(--ink); color: #fff; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600; }
+  .hint { font-size: 11px; color: var(--ink-soft); margin-top: 6px; }
 
-  .barbox { display: flex; align-items: flex-end; gap: 6px; height: 70px; margin-top: 4px; position: relative; }
-  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-  .bar { width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; background: var(--card-bg, #ddd); }
-  .bar.filled { background: var(--card-accent, #999); }
-  .bar-day { font-size: 10px; color: var(--ink-soft); margin-top: 4px; }
-  .target-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--card-accent, #999); opacity: 0.6; }
+  .day-row { display: flex; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+  .day-lab { font-size: 12px; color: var(--ink-soft); margin-right: 2px; }
+  label.chip.date { position: relative; overflow: hidden; display: inline-block; }
+  label.chip.date input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
 
-  .report-card { border-left-width: 5px; }
-  .report-title { display: flex; justify-content: space-between; margin-bottom: 2px; }
-  .report-title .name { font-weight: 600; font-size: 15px; }
-  .report-total { font-size: 22px; font-weight: 700; margin-top: 2px; }
-  .report-total span { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
-  .report-note { font-size: 12px; margin-top: 6px; color: var(--ink-soft); }
-
-  .breakdown { margin-top: 12px; }
-  .breakdown-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
-  .breakdown-name { width: 100px; flex-shrink: 0; color: var(--ink-soft); }
-  .breakdown-track { flex: 1; height: 8px; background: var(--card-bg, #eee); border-radius: 4px; overflow: hidden; }
-  .breakdown-fill { height: 100%; background: var(--card-accent, #999); }
-  .breakdown-val { width: 60px; text-align: right; flex-shrink: 0; font-weight: 600; }
-
-  nav {
-    position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line);
-    display: flex; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px;
-  }
-  nav button { flex: 1; border: none; background: transparent; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); border-radius: 10px; }
-  nav button.active { color: var(--ink); background: var(--bg); }
-
-  .settings-btn { position: absolute; top: 28px; right: 20px; background: none; border: none; font-size: 18px; color: var(--ink-soft); padding: 4px; }
-
-  .recent { margin-top: 4px; }
+  /* ---------- recent ---------- */
   .recent-title { font-size: 12px; color: var(--ink-soft); margin: 18px 4px 8px; }
-  .recent-row {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--surface); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px;
-  }
-  .recent-desc { color: var(--ink); }
+  .recent-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; }
   .recent-meta { color: var(--ink-soft); font-size: 11px; margin-left: 6px; }
-  .recent-del { background: none; border: none; color: var(--ink-soft); font-size: 15px; padding: 2px 8px; }
+  .recent-del { background: none; border: none; color: var(--ink-soft); font-size: 17px; padding: 2px 8px; }
   .recent-empty { font-size: 12px; color: var(--ink-soft); padding: 4px; }
 
-  .inline-row { display: flex; gap: 8px; align-items: center; }
-  .inline-input {
-    flex: 1; min-width: 0; padding: 11px 10px; border: 1px solid var(--line); border-radius: 10px;
-    font-size: 15px; background: var(--surface); color: var(--ink);
-  }
+  /* ---------- season view ---------- */
+  .dots { display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; }
+  .dot { aspect-ratio: 1; border-radius: 50%; border: none; padding: 0; background: #E3E8E5; }
+  .dot.ok { background: var(--good); }
+  .dot.bad { background: var(--bad); }
+  .dot.now { background: #fff; border: 2.5px solid var(--amber); }
+  .dot.nowbad { background: var(--bad); box-shadow: 0 0 0 2.5px var(--amber); }
+  .dot.sel { box-shadow: 0 0 0 2.5px var(--ink); }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--ink-soft); margin-top: 12px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .week-detail { margin-top: 12px; padding: 10px 12px; background: var(--bg); border-radius: 10px; font-size: 13px; min-height: 40px; }
 
-  #toast {
-    position: fixed; left: 16px; right: 16px; bottom: 80px;
-    background: var(--ink); color: white; border-radius: 12px;
-    padding: 12px 14px; font-size: 13px;
-    display: none; align-items: center; justify-content: space-between;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-  }
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 110px; position: relative; margin-top: 6px; }
+  .bars .b { flex: 1; max-width: 18px; border-radius: 3px 3px 0 0; background: var(--good); min-height: 2px; }
+  .bars .b.bad { background: var(--bad); }
+  .bars .b.now { background: var(--amber); }
+  .bars .limit { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ink-soft); opacity: 0.6; }
+  .bars-cap { font-size: 11px; color: var(--ink-soft); margin-top: 6px; display: flex; justify-content: space-between; }
+
+  .dow { display: flex; align-items: flex-end; gap: 8px; height: 90px; margin-top: 6px; }
+  .dow-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .dow-bar { width: 100%; max-width: 30px; border-radius: 4px 4px 0 0; background: var(--amber-bg); min-height: 2px; }
+  .dow-bar.top { background: var(--amber); }
+  .dow-lab { font-size: 10px; color: var(--ink-soft); margin-top: 4px; }
+  .dow-val { font-size: 10px; color: var(--ink-soft); margin-bottom: 2px; }
+
+  .breakdown-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
+  .breakdown-name { width: 108px; flex-shrink: 0; color: var(--ink-soft); }
+  .breakdown-track { flex: 1; height: 8px; background: var(--amber-bg); border-radius: 4px; overflow: hidden; }
+  .breakdown-fill { height: 100%; background: var(--amber); }
+  .breakdown-val { width: 70px; text-align: right; flex-shrink: 0; font-weight: 600; }
+  .empty { font-size: 12px; color: var(--ink-soft); }
+
+  .copy-btn { width: 100%; padding: 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; }
+  .reset-link { display: block; width: 100%; background: none; border: none; color: var(--amber); font-size: 12px; padding: 14px 8px; margin-top: 4px; }
+
+  /* ---------- nav & toast ---------- */
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line); display: flex; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
+  nav button { flex: 1; border: none; background: transparent; padding: 9px 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); border-radius: 10px; }
+  nav button.active { color: var(--ink); background: var(--bg); }
+
+  #toast { position: fixed; left: 16px; right: 16px; bottom: 84px; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 13px; display: none; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
   #toast.show { display: flex; }
   #toast button { background: none; border: none; color: #F2C94C; font-weight: 700; font-size: 13px; padding: 2px 4px; }
-
-  dialog { border: none; border-radius: 14px; padding: 20px; width: 85%; max-width: 340px; max-height: 80vh; overflow-y: auto; }
-  dialog::backdrop { background: rgba(0,0,0,0.4); }
-  dialog h3 { margin-top: 0; font-family: Georgia, serif; font-weight: 400; }
-  dialog label { display: block; font-size: 13px; color: var(--ink-soft); margin: 14px 0 4px; }
-  dialog input, dialog select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
-  dialog .dialog-actions { display: flex; gap: 8px; margin-top: 20px; }
-  dialog .dialog-actions button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: 600; }
-  dialog .save { background: var(--ink); color: white; }
-  dialog .cancel { background: var(--bg); color: var(--ink); }
-
-  .summary-card {
-    background: var(--ink); color: white; border-radius: 14px; padding: 16px 16px 14px; margin-bottom: 14px; position: relative;
-  }
-  .summary-card h3 { margin: 0 0 10px; font-family: Georgia, serif; font-weight: 400; font-size: 17px; padding-right: 24px; }
-  .summary-card ul { list-style: none; margin: 0; padding: 0; }
-  .summary-card li { font-size: 13px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.14); }
-  .summary-card li:first-child { border-top: none; }
-  .summary-close { position: absolute; top: 14px; right: 14px; background: none; border: none; color: rgba(255,255,255,0.7); font-size: 16px; padding: 2px 4px; }
 </style>
 </head>
 <body>
@@ -160,887 +161,494 @@
 <header>
   <div class="date" id="todayLabel"></div>
   <h1>Fun Police</h1>
-  <button class="settings-btn" onclick="openSettings()">⚙</button>
 </header>
 
 <main>
 
-  <!-- LOG VIEW -->
+  <!-- ================= LOG ================= -->
   <section class="view active" id="view-log">
 
-    <div id="summaryCard"></div>
+    <div class="score" id="scoreCard"></div>
 
-    <div class="card" style="--card-accent: var(--alcohol); --card-bg: var(--alcohol-bg);">
-      <div class="card-top">
-        <span class="card-label">🍺 Alcohol</span>
-        <span class="card-progress" id="alcoholProgress"></span>
-      </div>
-      <div class="btn-row" id="alcoholDrinkRow"></div>
-      <div class="sub-row" id="alcoholCustomRow" style="display:none;">
-        <div class="btn-row" id="alcoholCustomBtns"></div>
-      </div>
+    <div class="card" id="weekCard"></div>
+
+    <div class="card">
+      <div class="card-top"><span class="card-label">🍺 Log a drink</span></div>
+      <div class="abv-row" id="abvRow"></div>
+      <div class="grid3" id="beerGrid"></div>
+      <div class="grid3" id="otherGrid" style="margin-top:8px;"></div>
+      <div class="custom-panel" id="customPanel" style="display:none;"></div>
+      <div class="day-row" id="dayRow"></div>
     </div>
 
-    <div class="card" style="--card-accent: var(--exercise); --card-bg: var(--exercise-bg);">
-      <div class="card-top">
-        <span class="card-label">🏃 Exercise</span>
-        <span class="card-progress" id="exerciseProgress"></span>
-      </div>
-      <div class="btn-row" id="exerciseActivityRow"></div>
-      <div class="sub-row" id="exerciseDurationRow" style="display:none;">
-        <div class="sub-row-label">Minutes — <span id="exerciseSelectedLabel"></span></div>
-        <div class="btn-row" id="exerciseDurationBtns"></div>
-      </div>
-    </div>
-
-    <div class="card" style="--card-accent: var(--spend); --card-bg: var(--spend-bg);">
-      <div class="card-top">
-        <span class="card-label">💷 Spend</span>
-        <span class="card-progress" id="spendProgress"></span>
-      </div>
-      <div class="btn-row currency-row" id="spendCurrencyRow"></div>
-      <div class="btn-row" id="spendCategoryRow" style="margin-top:8px;"></div>
-      <div class="sub-row" id="newCategoryRow" style="display:none;"></div>
-      <div class="sub-row" id="spendAmountRow" style="display:none;">
-        <div class="sub-row-label">Amount — <span id="spendSelectedLabel"></span></div>
-        <div class="btn-row" id="spendAmountBtns"></div>
-      </div>
-      <div class="sub-row">
-        <div class="sub-row-label" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>📎 Subscriptions <span id="subsTotalLabel"></span></span>
-          <button class="btn small" onclick="openAddSub()">+ Add</button>
-        </div>
-        <div id="subsList"></div>
-        <div id="subAddRow" style="display:none; margin-top:8px;"></div>
-      </div>
-    </div>
-
-    <div class="card" style="--card-accent: var(--invest); --card-bg: var(--invest-bg);">
-      <div class="card-top">
-        <span class="card-label">📈 Investing</span>
-        <span class="card-progress" id="investProgress"></span>
-      </div>
-      <div class="btn-row currency-row" id="investCurrencyRow"></div>
-      <div class="btn-row" id="investQuickRow" style="margin-top:8px;"></div>
-      <div class="sub-row" id="investCustomRow" style="display:none;">
-        <div class="btn-row" id="investCustomBtns"></div>
-      </div>
-    </div>
-
-    <div class="card" style="--card-accent: var(--reflect); --card-bg: var(--reflect-bg);">
-      <div class="card-top">
-        <span class="card-label">🧭 Reflect</span>
-        <span class="card-progress" id="reflectProgress"></span>
-      </div>
-      <div class="btn-row">
-        <button class="btn" onclick="logEntry('reflect',15,'min')">+15 min</button>
-        <button class="btn" onclick="logEntry('reflect',30,'min')">+30 min</button>
-        <button class="btn" onclick="logEntry('reflect',60,'min')">+60 min</button>
-        <button class="btn custom" onclick="openReflectCustom()">Custom</button>
-      </div>
-      <div class="sub-row" id="reflectCustomRow" style="display:none;">
-        <div class="btn-row" id="reflectCustomBtns"></div>
-      </div>
-    </div>
-
-    <div class="recent">
-      <div class="recent-title">Recent — tap × to remove a mistake</div>
-      <div id="recentList"></div>
-    </div>
+    <div class="recent-title">Recent — tap × to remove a mistake</div>
+    <div id="recentList"></div>
 
   </section>
 
-  <!-- REPORT VIEW -->
-  <section class="view" id="view-report">
-    <div id="reportContainer"></div>
-    <button id="copyReportBtn" class="btn" style="width:100%; margin-top:4px; background:var(--surface); border:1px solid var(--line); color:var(--ink);" onclick="copyReportForAnalysis()">📋 Copy this month's data for Claude</button>
+  <!-- ================= SEASON ================= -->
+  <section class="view" id="view-season">
+
+    <div class="card">
+      <div class="card-top"><span class="card-label">2027 season</span><span class="card-sub" id="seasonSub"></span></div>
+      <div class="dots" id="dots"></div>
+      <div class="legend">
+        <span><i style="background:var(--good)"></i>Within</span>
+        <span><i style="background:var(--bad)"></i>Over</span>
+        <span><i style="background:#fff;border:2px solid var(--amber)"></i>This week</span>
+        <span><i style="background:#E3E8E5"></i>To come</span>
+      </div>
+      <div class="week-detail" id="weekDetail"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="card-label">Units per week</span><span class="card-sub">dashed line = 14</span></div>
+      <div id="weekBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="card-label">Which days?</span><span class="card-sub">units by weekday, 2027</span></div>
+      <div id="dowChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="card-label">What you drink</span><span class="card-sub">2027 so far</span></div>
+      <div id="drinkBreakdown"></div>
+    </div>
+
+    <button class="copy-btn" id="copyBtn" onclick="copyForClaude()">📋 Copy season summary for Claude</button>
+    <button class="reset-link" id="resetBtn" onclick="resetAll()">Delete all logged drinks</button>
+
   </section>
 
 </main>
 
 <nav>
   <button id="tab-log" class="active" onclick="switchView('log')">Log</button>
-  <button id="tab-report" onclick="switchView('report')">Report</button>
+  <button id="tab-season" onclick="switchView('season')">Season</button>
 </nav>
-
-<dialog id="settingsDialog">
-  <h3>Your targets</h3>
-  <label>Weekly spend budget (kr)</label>
-  <input type="number" id="setSpendBudget">
-  <label>Monthly investing target (kr)</label>
-  <input type="number" id="setInvestTarget">
-  <label>Weekly reflection target (minutes)</label>
-  <input type="number" id="setReflectTarget">
-  <label>£1 in kr</label>
-  <input type="number" id="setGbpRate" step="0.01">
-  <label>€1 in kr</label>
-  <input type="number" id="setEurRate" step="0.01">
-  <div class="dialog-actions">
-    <button class="cancel" onclick="closeSettings()">Cancel</button>
-    <button class="save" onclick="saveSettings()">Save</button>
-  </div>
-  <button id="clearDataBtn" onclick="clearAllData()" style="width:100%; margin-top:10px; background:none; border:none; color:var(--alcohol); font-size:12px; padding:8px;">Clear all logged entries</button>
-</dialog>
 
 <div id="toast"></div>
 
 <script>
-  // ---------- constants ----------
-  const NHS_ALCOHOL_WEEKLY = 14;
-  const NHS_EXERCISE_WEEKLY = 150;
-  const STORAGE_KEY = 'ledger_entries_v1';
-  const SETTINGS_KEY = 'ledger_settings_v1';
-  const SUBS_KEY = 'ledger_subscriptions_v1';
+  // ===== LOGIC START (pure functions — no DOM) =====
+  const LIMIT = 14;                          // NHS weekly guidance, units
+  const TARGET = 40;                         // weeks within limit to aim for
+  const WEEKS = 52;                          // scored weeks in the season
+  const SEASON_START = new Date(2027, 0, 4); // Monday 4 Jan 2027 (week 1 of 52)
+  const DAY_MS = 86400000;
+  const STORAGE_KEY = 'ledger_entries_v1';   // same store as before, so history is kept
+  const ABV_KEY = 'funpolice_beer_abv_v1';
 
-  const ALCOHOL_DRINKS = [
-    { key: 'lager',  label: 'Lager (330ml)', units: 1.5 },
-    { key: 'pint',   label: 'Pint (568ml)',  units: 2.6 },
-    { key: 'wine',   label: 'Wine (175ml)',  units: 2.1 },
-    { key: 'short',  label: 'Short (25ml)',  units: 1   },
-  ];
+  function nowDate() { return (typeof window !== 'undefined' && window.__FAKE_NOW) ? new Date(window.__FAKE_NOW) : new Date(); }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function unitsFor(ml, abv) { return r1(ml * abv / 1000); }
 
-  const SPEND_CATEGORIES = ['Eating & drinks out', 'Groceries', 'Shopping', 'Entertainment', 'Transport', 'Holidays', 'Household', 'Bills', 'Personal care', 'Family', 'Other'];
+  function midnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dayDiff(a, b) { return Math.round((midnight(a) - midnight(b)) / DAY_MS); }
+  function weekIndex(d) { return Math.floor(dayDiff(d, SEASON_START) / 7); }   // 0..51 scored, -1 = warm-up, 52+ = after
+  function weekStartDate(i) { const d = new Date(SEASON_START); d.setDate(d.getDate() + 7 * i); return d; }
 
-  const CURRENCIES = [
-    { key: 'DKK', label: 'kr' },
-    { key: 'GBP', label: '£' },
-    { key: 'EUR', label: '€' },
-  ];
-  const QUICK_AMOUNTS_SPEND = { DKK: [50,100,200,500], GBP: [5,10,20,50], EUR: [5,10,20,50] };
-  const QUICK_AMOUNTS_INVEST = { DKK: [500,1000,2000], GBP: [50,100,200], EUR: [50,100,200] };
-  let pendingCurrency = { spend: 'DKK', invest: 'DKK' };
-
-  const EXERCISE_ACTIVITIES = [
-    { key: 'running',  label: 'Running',  mode: 'cardio' },
-    { key: 'football', label: 'Football', mode: 'cardio' },
-    { key: 'swimming', label: 'Swimming', mode: 'cardio' },
-    { key: 'cardio_other', label: 'Other cardio', mode: 'cardio' },
-    { key: 'strength', label: 'Strength', mode: 'strength' },
-  ];
-  const DURATION_QUICK = [15,30,45,60];
-
-  // ---------- storage helpers ----------
-  function loadEntries() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-  function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
-  function loadSettings() {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null') || {
-      spendBudget: 1000, investTarget: 3000, reflectTarget: 120, gbpToDkk: 8.7, eurToDkk: 7.46
-    };
+  function weeklyTotals(entries) {
+    const t = new Array(WEEKS).fill(0);
+    entries.forEach(e => { const i = weekIndex(new Date(e.ts)); if (i >= 0 && i < WEEKS) t[i] += e.amount; });
+    return t.map(r1);
   }
-  function saveSettingsToStorage(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
-  function loadSubs() { return JSON.parse(localStorage.getItem(SUBS_KEY) || '[]'); }
-  function saveSubs(subs) { localStorage.setItem(SUBS_KEY, JSON.stringify(subs)); }
 
-  // ---------- currency helpers ----------
-  function fmtCurrencySymbol(ccy) { return ccy === 'DKK' ? 'kr' : ccy === 'GBP' ? '£' : '€'; }
-  function fmtCurrency(amount, ccy) { return ccy === 'DKK' ? (amount + ' kr') : (fmtCurrencySymbol(ccy) + amount); }
-  function toDkk(e, settings) {
-    if (!e.currency || e.currency === 'DKK') return e.amount;
-    if (e.currency === 'GBP') return e.amount * settings.gbpToDkk;
-    if (e.currency === 'EUR') return e.amount * settings.eurToDkk;
-    return e.amount;
-  }
-  function fmtKr(n) { return Math.round(n) + ' kr'; }
-
-  // ---------- generic logging ----------
-  function makeId() { return Date.now() + '_' + Math.random().toString(36).slice(2,7); }
-
-  function describeEntry(e) {
-    if (e.type === 'alcohol') {
-      const d = ALCOHOL_DRINKS.find(x => x.key === e.drink);
-      return { icon: '🍺', text: d ? d.label : 'Custom drink', meta: e.amount.toFixed(1) + 'u' };
+  function computeSeason(entries, now) {
+    const totals = weeklyTotals(entries);
+    const idx = weekIndex(now);
+    const state = idx < 0 ? 'pre' : idx >= WEEKS ? 'done' : 'live';
+    const completed = state === 'pre' ? 0 : state === 'done' ? WEEKS : idx;
+    let within = 0, over = 0, run = 0, best = 0;
+    for (let i = 0; i < completed; i++) {
+      if (totals[i] <= LIMIT) { within++; run++; if (run > best) best = run; }
+      else { over++; run = 0; }
     }
-    if (e.type === 'exercise') {
-      const a = EXERCISE_ACTIVITIES.find(x => x.key === e.activity);
-      return { icon: '🏃', text: a ? a.label : 'Exercise', meta: e.amount + 'm' };
-    }
-    if (e.type === 'spend') return { icon: '💷', text: e.category || 'Spend', meta: fmtCurrency(e.amount, e.currency || 'DKK') };
-    if (e.type === 'invest') return { icon: '📈', text: 'Investing', meta: fmtCurrency(e.amount, e.currency || 'DKK') };
-    if (e.type === 'reflect') return { icon: '🧭', text: 'Reflect', meta: formatMinutes(e.amount) };
-    return { icon: '•', text: e.type, meta: e.amount };
+    const warmupTotal = r1(entries.filter(e => weekIndex(new Date(e.ts)) === -1).reduce((s, e) => s + e.amount, 0));
+    const currentTotal = state === 'live' ? totals[idx] : state === 'pre' ? warmupTotal : 0;
+    const currentOver = state === 'live' && totals[idx] > LIMIT;
+    const completedStreak = run;
+    const streak = currentOver ? 0 : completedStreak;
+    const slipsAllowed = WEEKS - TARGET;
+    const slipsUsed = over + (currentOver ? 1 : 0);
+    return { totals, idx, state, completed, within, over, best, streak, completedStreak, currentTotal, currentOver,
+             slipsAllowed, slipsUsed, slipsLeft: slipsAllowed - slipsUsed, warmupTotal };
+  }
+  // ===== LOGIC END =====
+
+  // ---------- drinks ----------
+  const BEER_ABVS = [4, 4.5, 5, 5.5, 6, 7];
+  const BEERS = [
+    { key: 'can330',     name: 'Can',     size: '330ml', ml: 330 },
+    { key: 'draught400', name: 'Draught', size: '400ml', ml: 400 },
+    { key: 'pint568',    name: 'Pint',    size: '568ml', ml: 568 },
+  ];
+  const OTHERS = [
+    { key: 'wine',     name: 'Wine glass',   size: '175ml · 12%', ml: 175, abv: 12 },
+    { key: 'short',    name: 'Short',        size: '25ml · 40%',  ml: 25,  abv: 40 },
+    { key: 'double',   name: 'Double short', size: '50ml · 40%',  ml: 50,  abv: 40 },
+    { key: 'cocktail', name: 'Cocktail',     size: 'approx.',     units: 2 },
+    { key: 'shot',     name: 'Shot',         size: '25ml · 40%',  ml: 25,  abv: 40 },
+  ];
+  const DRINK_NAMES = {
+    can330: 'Can 330ml', draught400: 'Draught 400ml', pint568: 'Pint 568ml',
+    wine: 'Wine glass', short: 'Short', double: 'Double short', cocktail: 'Cocktail', shot: 'Shot', custom: 'Custom',
+    lager: 'Can 330ml', pint: 'Pint 568ml'   // entries from the 2026 version
+  };
+  function drinkName(e) { return DRINK_NAMES[e.drink] || 'Drink'; }
+  function isBeer(key) { return key === 'can330' || key === 'draught400' || key === 'pint568'; }
+
+  let beerAbv = parseFloat(localStorage.getItem(ABV_KEY)) || 4.5;
+  let logDay = 'today';   // 'today' | 'yesterday' | 'YYYY-MM-DD'
+  let selWeek = null;
+
+  // ---------- storage ----------
+  function loadAll() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; } }
+  function saveAll(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+  function alcoholEntries() { return loadAll().filter(e => e.type === 'alcohol' && typeof e.amount === 'number'); }
+  function makeId() { return Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
+
+  // ---------- date helpers ----------
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function isoDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fmtShort(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function fmtRange(i) {
+    const s = weekStartDate(i), e = new Date(s); e.setDate(e.getDate() + 6);
+    return s.getMonth() === e.getMonth() ? `${s.getDate()}–${fmtShort(e)}` : `${fmtShort(s)} – ${fmtShort(e)}`;
+  }
+  function dayLabel(ts) {
+    const d = new Date(ts), diff = dayDiff(nowDate(), d);
+    if (diff === 0) return 'Today ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    if (diff === 1) return 'Yesterday';
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function tsForLog() {
+    const n = nowDate();
+    if (logDay === 'today') return n.getTime();
+    if (logDay === 'yesterday') return new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1, 12).getTime();
+    const [y, m, d] = logDay.split('-').map(Number);
+    return new Date(y, m - 1, d, 12).getTime();
   }
 
-  function formatMinutes(m) {
-    if (m < 60) return m + 'm';
-    const h = Math.floor(m / 60), rem = m % 60;
-    return rem ? `${h}h ${rem}m` : `${h}h`;
-  }
-
-  function logEntry(type, amount, unit, extra) {
-    const entries = loadEntries();
-    const entry = Object.assign({ id: makeId(), type, amount, unit, ts: Date.now() }, extra || {});
-    entries.push(entry);
-    saveEntries(entries);
-    refreshLogView();
+  // ---------- logging ----------
+  function addEntry(entry) {
+    const list = loadAll();
+    list.push(entry);
+    saveAll(list);
+    logDay = 'today';
+    renderAll();
     if (navigator.vibrate) navigator.vibrate(15);
-    showUndoToast(entry);
+    showToast(entry);
+  }
+
+  function logDrink(key) {
+    let def = BEERS.find(b => b.key === key) || OTHERS.find(o => o.key === key);
+    if (!def) return;
+    const entry = { id: makeId(), type: 'alcohol', unit: 'unit', drink: key, ts: tsForLog() };
+    if (def.units !== undefined) { entry.amount = def.units; }
+    else {
+      entry.ml = def.ml;
+      entry.abv = isBeer(key) ? beerAbv : def.abv;
+      entry.amount = unitsFor(entry.ml, entry.abv);
+    }
+    addEntry(entry);
   }
 
   function deleteEntry(id) {
-    const entries = loadEntries().filter(e => e.id !== id);
-    saveEntries(entries);
-    refreshLogView();
-    if (document.getElementById('view-report').classList.contains('active')) renderReport();
+    saveAll(loadAll().filter(e => e.id !== id));
+    renderAll();
   }
 
+  // ---------- toast ----------
   let toastTimer = null;
-  function showUndoToast(entry) {
-    const d = describeEntry(entry);
-    const toast = document.getElementById('toast');
-    const noteBtn = entry.type === 'spend' ? `<button onclick="openToastNote('${entry.id}')" style="margin-right:10px;">NOTE</button>` : '';
-    toast.innerHTML = `<span>Added ${d.icon} ${d.text} · ${d.meta}</span><span>${noteBtn}<button onclick="deleteEntry('${entry.id}'); hideToast();">UNDO</button></span>`;
-    toast.classList.add('show');
+  function showToast(entry) {
+    const S = computeSeason(alcoholEntries(), nowDate());
+    let weekBit = '';
+    if (S.state !== 'done' && weekIndex(new Date(entry.ts)) === S.idx) weekBit = ` · week now ${S.currentTotal}/${LIMIT}`;
+    const t = document.getElementById('toast');
+    t.innerHTML = `<span>Added ${drinkName(entry)} · ${entry.amount}u${weekBit}</span><button onclick="deleteEntry('${entry.id}'); hideToast();">UNDO</button>`;
+    t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, 4000);
+    toastTimer = setTimeout(hideToast, 4500);
   }
   function hideToast() { document.getElementById('toast').classList.remove('show'); }
 
-  function openToastNote(id) {
-    clearTimeout(toastTimer);
-    const toast = document.getElementById('toast');
-    toast.innerHTML = `<div class="inline-row" style="width:100%;">
-      <input type="text" id="toastNoteInput" placeholder="What was this for?" class="inline-input" style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.3); color:white;">
-      <button onclick="saveToastNote('${id}')" style="color:#F2C94C; font-weight:700;">SAVE</button>
-    </div>`;
-    const input = document.getElementById('toastNoteInput');
-    input.focus();
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') saveToastNote(id); });
+  // ---------- log view: controls ----------
+  function renderAbvRow() {
+    document.getElementById('abvRow').innerHTML =
+      `<span class="abv-label">Beer strength</span>` +
+      BEER_ABVS.map(a => `<button class="chip ${a === beerAbv ? 'sel' : ''}" onclick="setAbv(${a})">${a}%</button>`).join('');
   }
-  function saveToastNote(id) {
-    const input = document.getElementById('toastNoteInput');
-    const val = input ? input.value.trim() : '';
-    if (val) {
-      const entries = loadEntries();
-      const idx = entries.findIndex(e => e.id === id);
-      if (idx > -1) { entries[idx].comment = val; saveEntries(entries); renderRecentList(); }
-    }
-    hideToast();
+  function setAbv(a) { beerAbv = a; localStorage.setItem(ABV_KEY, String(a)); renderAbvRow(); renderDrinkButtons(); }
+
+  function renderDrinkButtons() {
+    document.getElementById('beerGrid').innerHTML = BEERS.map(b =>
+      `<button class="drink" onclick="logDrink('${b.key}')"><span class="d-name">${b.name}</span><span class="d-sub">${b.size} · ${unitsFor(b.ml, beerAbv)}u</span></button>`
+    ).join('');
+    const others = OTHERS.map(o => {
+      const u = o.units !== undefined ? o.units : unitsFor(o.ml, o.abv);
+      return `<button class="drink" onclick="logDrink('${o.key}')"><span class="d-name">${o.name}</span><span class="d-sub">${o.size} · ${u}u</span></button>`;
+    }).join('');
+    document.getElementById('otherGrid').innerHTML = others +
+      `<button class="drink custom" onclick="toggleCustom()"><span class="d-name">Custom</span><span class="d-sub">ml + ABV</span></button>`;
   }
 
-  function renderRecentList() {
-    const entries = loadEntries().slice().sort((a,b) => b.ts - a.ts).slice(0, 6);
-    const list = document.getElementById('recentList');
-    if (!entries.length) { list.innerHTML = `<div class="recent-empty">Nothing logged yet.</div>`; return; }
-    list.innerHTML = entries.map(e => {
-      const d = describeEntry(e);
-      const time = new Date(e.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  function toggleCustom() {
+    const p = document.getElementById('customPanel');
+    if (p.style.display === 'block') { p.style.display = 'none'; return; }
+    p.style.display = 'block';
+    p.innerHTML = `<div class="inline-row">
+        <input type="number" inputmode="decimal" id="cuMl" class="inline-input" placeholder="ml" oninput="updateCustom()">
+        <input type="number" inputmode="decimal" step="any" id="cuAbv" class="inline-input" placeholder="ABV %" oninput="updateCustom()">
+        <span class="cu-units" id="cuUnits">0.0u</span>
+        <button class="btn-add" onclick="logCustom()">Add</button>
+      </div>
+      <div class="hint">Units = ml × ABV% ÷ 1000 — e.g. a 330ml 6.5% IPA = 2.1u</div>`;
+    document.getElementById('cuMl').focus();
+  }
+  function customUnits() {
+    const ml = parseFloat(document.getElementById('cuMl').value), abv = parseFloat(document.getElementById('cuAbv').value);
+    return (ml > 0 && abv > 0) ? { ml, abv, units: unitsFor(ml, abv) } : null;
+  }
+  function updateCustom() { const c = customUnits(); document.getElementById('cuUnits').textContent = (c ? c.units : '0.0') + 'u'; }
+  function logCustom() {
+    const c = customUnits();
+    if (!c || c.units <= 0) return;
+    document.getElementById('customPanel').style.display = 'none';
+    addEntry({ id: makeId(), type: 'alcohol', unit: 'unit', drink: 'custom', ml: c.ml, abv: c.abv, amount: c.units, ts: tsForLog() });
+  }
 
-      if (e.id === noteEditingId) {
-        const existing = e.comment ? e.comment.replace(/"/g, '&quot;') : '';
-        return `<div class="recent-row" style="flex-direction:column; align-items:stretch;">
-          <span class="recent-desc" style="margin-bottom:6px;">${d.icon} ${d.text} <span class="recent-meta">${d.meta}</span></span>
-          <div class="inline-row">
-            <input type="text" id="editNoteInput" class="inline-input" placeholder="What was this for?" value="${existing}">
-            <button class="btn small" onclick="saveEditedNote('${e.id}')">Save</button>
-          </div>
-        </div>`;
-      }
+  function renderDayRow() {
+    const n = nowDate();
+    const isPicked = logDay !== 'today' && logDay !== 'yesterday';
+    const pickedLabel = isPicked ? new Date(...logDay.split('-').map((v, i) => i === 1 ? v - 1 : +v)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Pick date';
+    document.getElementById('dayRow').innerHTML =
+      `<span class="day-lab">Logging for</span>
+       <button class="chip ${logDay === 'today' ? 'sel' : ''}" onclick="setLogDay('today')">Today</button>
+       <button class="chip ${logDay === 'yesterday' ? 'sel' : ''}" onclick="setLogDay('yesterday')">Yesterday</button>
+       <label class="chip date ${isPicked ? 'sel' : ''}">📅 ${pickedLabel}<input type="date" max="${isoDate(n)}" onchange="setLogDate(this.value)"></label>`;
+  }
+  function setLogDay(v) { logDay = v; renderDayRow(); }
+  function setLogDate(v) {
+    if (!v) return;
+    logDay = (v === isoDate(nowDate())) ? 'today' : v;
+    renderDayRow();
+  }
 
-      const noteBtn = e.type === 'spend' ? `<button class="recent-del" onclick="editNoteFor('${e.id}')">📝</button>` : '';
+  // ---------- log view: scoreboard & week ----------
+  function scoreMessage(S) {
+    if (S.state === 'pre') return `Scoring starts Monday 4 Jan. Anything you log before then is a warm-up and doesn't count.`;
+    if (S.state === 'done') return S.within >= TARGET ? `🏆 2027 complete: ${S.within}/${WEEKS} — goal hit.` : `2027 complete: ${S.within}/${WEEKS}.`;
+    if (S.within >= TARGET) return `🎯 Goal banked — ${S.within} weeks within the limit. Everything from here is a bonus.`;
+    if (S.currentOver) return `This week is over the limit (${S.currentTotal} units) — it will count as a slip. Fresh start Monday.`;
+    const milestones = { 4: '4 weeks straight — a month of discipline.', 8: '8 weeks straight — two months.', 13: '13 weeks straight — a full quarter.', 26: 'Half a year, unbroken.' };
+    if (milestones[S.completedStreak]) return '🏅 ' + milestones[S.completedStreak];
+    if (S.completedStreak >= 2) return `${S.completedStreak} weeks in a row — finish this week within ${LIMIT} to make it ${S.completedStreak + 1}.`;
+    if (S.completedStreak === 1) return `1 week banked — finish this week within ${LIMIT} to start a streak.`;
+    if (S.completed === 0) return `Week 1 of ${WEEKS}. Stay within ${LIMIT} units to get on the board.`;
+    return `Finish this week within ${LIMIT} units to start a new streak.`;
+  }
+
+  function renderScore(S) {
+    const pct = Math.min(100, S.within / TARGET * 100);
+    let goalLine;
+    if (S.state === 'done') goalLine = S.within >= TARGET ? 'Goal hit 🎉' : 'Season over';
+    else if (S.within >= TARGET) goalLine = 'Goal hit 🎯';
+    else if (S.slipsLeft >= 0) goalLine = `${S.slipsLeft} of ${S.slipsAllowed} slips to spare`;
+    else goalLine = 'Goal out of reach — chase a personal best';
+    document.getElementById('scoreCard').innerHTML = `
+      <div class="score-top">
+        <div>
+          <div class="score-big">${S.within}<span> / ${S.completed}</span></div>
+          <div class="score-cap">weeks within limit · 2027</div>
+        </div>
+        <div class="streak">
+          <div class="streak-num ${S.streak === 0 ? 'zero' : ''}">🔥 ${S.streak}</div>
+          <div class="score-cap">week streak · best ${S.best}</div>
+        </div>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" style="width:${pct}%"></div></div>
+      <div class="goal-row"><span>Goal: ${TARGET} of ${WEEKS} weeks</span><span>${goalLine}</span></div>
+      <div class="score-msg">${scoreMessage(S)}</div>`;
+  }
+
+  function renderWeekCard(S) {
+    const el = document.getElementById('weekCard');
+    if (S.state === 'done') { el.innerHTML = `<div class="card-top"><span class="card-label">2027 is complete</span></div><div class="empty">Final score ${S.within}/${WEEKS}. See the Season tab.</div>`; return; }
+    const i = S.state === 'pre' ? -1 : S.idx;
+    const label = S.state === 'pre' ? 'Warm-up week (not scored)' : `Week ${i + 1} of ${WEEKS}`;
+    const u = S.currentTotal;
+    const pct = Math.min(100, u / LIMIT * 100);
+    const cls = u > LIMIT ? 'bad' : u >= 10 ? 'warn' : '';
+    const right = u > LIMIT ? `${r1(u - LIMIT)} over` : `${r1(LIMIT - u)} left`;
+    el.innerHTML = `
+      <div class="card-top"><span class="card-label">${label}</span><span class="card-sub">${fmtRange(i)}</span></div>
+      <div class="meter"><div class="meter-fill ${cls}" style="width:${pct}%"></div></div>
+      <div class="meter-row"><span><b>${u}</b> of ${LIMIT} units</span><span class="right ${u > LIMIT ? 'bad' : ''}">${right}</span></div>`;
+  }
+
+  function renderRecent() {
+    const list = alcoholEntries().sort((a, b) => b.ts - a.ts).slice(0, 8);
+    const el = document.getElementById('recentList');
+    if (!list.length) { el.innerHTML = `<div class="recent-empty">Nothing logged yet.</div>`; return; }
+    el.innerHTML = list.map(e => {
+      const abv = (e.abv && isBeer(e.drink)) ? ` @${e.abv}%` : '';
       return `<div class="recent-row">
-        <span class="recent-desc">${d.icon} ${d.text} <span class="recent-meta">${d.meta} · ${time}</span>${e.comment ? `<br><span class="recent-meta" style="font-style:italic;">"${e.comment}"</span>` : ''}</span>
-        <span style="display:flex; align-items:center;">${noteBtn}<button class="recent-del" onclick="deleteEntry('${e.id}')">×</button></span>
+        <span>🍺 ${drinkName(e)}${abv} <span class="recent-meta">${e.amount}u · ${dayLabel(e.ts)}</span></span>
+        <button class="recent-del" onclick="deleteEntry('${e.id}')">×</button>
       </div>`;
     }).join('');
+  }
 
-    if (noteEditingId) {
-      const input = document.getElementById('editNoteInput');
-      if (input) { input.focus(); input.selectionStart = input.value.length; input.addEventListener('keydown', ev => { if (ev.key === 'Enter') saveEditedNote(noteEditingId); }); }
+  // ---------- season view ----------
+  function weekStatus(i, S) {
+    if (i < S.completed) return S.totals[i] <= LIMIT ? 'ok' : 'bad';
+    if (S.state === 'live' && i === S.idx) return S.currentOver ? 'nowbad' : 'now';
+    return 'future';
+  }
+
+  function selectWeek(i) { selWeek = i; renderSeason(); }
+
+  function renderSeason() {
+    const entries = alcoholEntries();
+    const S = computeSeason(entries, nowDate());
+
+    document.getElementById('seasonSub').textContent = `${S.within} within · ${S.over + (S.currentOver ? 1 : 0)} over`;
+
+    // dots
+    const def = S.state === 'live' ? S.idx : S.state === 'done' ? WEEKS - 1 : 0;
+    const sel = selWeek === null ? def : selWeek;
+    let dots = '';
+    for (let i = 0; i < WEEKS; i++) dots += `<button class="dot ${weekStatus(i, S)} ${i === sel ? 'sel' : ''}" onclick="selectWeek(${i})" aria-label="Week ${i + 1}"></button>`;
+    document.getElementById('dots').innerHTML = dots;
+
+    const st = weekStatus(sel, S), t = S.totals[sel];
+    let detail;
+    if (st === 'ok') detail = `<b>Week ${sel + 1}</b> · ${fmtRange(sel)} · ${t} units · within limit ✓`;
+    else if (st === 'bad') detail = `<b>Week ${sel + 1}</b> · ${fmtRange(sel)} · ${t} units · over by ${r1(t - LIMIT)} ✗`;
+    else if (st === 'now' || st === 'nowbad') detail = `<b>Week ${sel + 1}</b> · ${fmtRange(sel)} · ${t} units so far · ${st === 'now' ? 'still in play' : 'already over'}`;
+    else detail = `<b>Week ${sel + 1}</b> · ${fmtRange(sel)} · not started`;
+    document.getElementById('weekDetail').innerHTML = detail;
+
+    // weekly bars
+    const shown = S.state === 'live' ? S.idx + 1 : S.state === 'done' ? WEEKS : 0;
+    const wb = document.getElementById('weekBars');
+    if (!shown) wb.innerHTML = `<div class="empty">Bars appear once the season starts on Monday 4 Jan.</div>`;
+    else {
+      const vals = S.totals.slice(0, shown);
+      const max = Math.max(LIMIT, ...vals);
+      const bars = vals.map((v, i) => {
+        const cls = (S.state === 'live' && i === S.idx) ? 'now' : (v > LIMIT ? 'bad' : '');
+        return `<div class="b ${cls}" style="height:${Math.max(2, v / max * 100)}%" title="Week ${i + 1}: ${v}u"></div>`;
+      }).join('');
+      wb.innerHTML = `<div class="bars"><div class="limit" style="bottom:${LIMIT / max * 100}%"></div>${bars}</div>
+                      <div class="bars-cap"><span>Week 1</span><span>Week ${shown}</span></div>`;
     }
-  }
 
-  let noteEditingId = null;
-  function editNoteFor(id) { noteEditingId = id; renderRecentList(); }
-  function saveEditedNote(id) {
-    const input = document.getElementById('editNoteInput');
-    const val = input ? input.value.trim() : '';
-    const entries = loadEntries();
-    const idx = entries.findIndex(e => e.id === id);
-    if (idx > -1) { entries[idx].comment = val; saveEntries(entries); }
-    noteEditingId = null;
-    renderRecentList();
-  }
-
-  // ---------- inline custom-amount input (no browser prompt()) ----------
-  let inlineSubmitHandlers = {};
-  function openCustomRow(rowId, placeholder, submitFn) {
-    const row = document.getElementById(rowId);
-    row.style.display = 'block';
-    row.innerHTML = `<div class="inline-row">
-      <input type="number" inputmode="decimal" step="any" id="${rowId}_input" placeholder="${placeholder}" class="inline-input">
-      <button class="btn small" onclick="submitCustomRow('${rowId}')">Add</button>
-    </div>`;
-    inlineSubmitHandlers[rowId] = submitFn;
-    const input = document.getElementById(rowId + '_input');
-    input.focus();
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') submitCustomRow(rowId); });
-  }
-  function submitCustomRow(rowId) {
-    const input = document.getElementById(rowId + '_input');
-    const num = parseFloat(input.value);
-    if (!isNaN(num) && num > 0) inlineSubmitHandlers[rowId](num);
-  }
-
-  function openTextInputRow(rowId, placeholder, submitFn) {
-    const row = document.getElementById(rowId);
-    row.style.display = 'block';
-    row.innerHTML = `<div class="inline-row">
-      <input type="text" id="${rowId}_input" placeholder="${placeholder}" class="inline-input">
-      <button class="btn small" onclick="submitTextRow('${rowId}')">Add</button>
-    </div>`;
-    inlineSubmitHandlers[rowId] = submitFn;
-    const input = document.getElementById(rowId + '_input');
-    input.focus();
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') submitTextRow(rowId); });
-  }
-  function submitTextRow(rowId) {
-    const input = document.getElementById(rowId + '_input');
-    const val = input.value.trim();
-    if (val) inlineSubmitHandlers[rowId](val);
-  }
-
-  // ---------- currency chip rows ----------
-  function buildCurrencyRow(rowId, cardKey) {
-    const row = document.getElementById(rowId);
-    row.innerHTML = CURRENCIES.map(c =>
-      `<button class="btn small ${pendingCurrency[cardKey] === c.key ? 'selected' : ''}" onclick="selectCurrency('${cardKey}','${c.key}')">${c.label}</button>`
-    ).join('');
-  }
-  function selectCurrency(cardKey, ccy) {
-    pendingCurrency[cardKey] = ccy;
-    if (cardKey === 'spend') {
-      buildCurrencyRow('spendCurrencyRow', 'spend');
-      if (pendingCategory) selectSpendCategory(pendingCategory);
-    } else {
-      buildCurrencyRow('investCurrencyRow', 'invest');
-      buildInvestQuickRow();
-    }
-  }
-
-  // ---------- alcohol: drink presets ----------
-  function buildAlcoholDrinkRow() {
-    const row = document.getElementById('alcoholDrinkRow');
-    row.innerHTML = ALCOHOL_DRINKS.map(d =>
-      `<button class="btn small" onclick="logAlcohol('${d.key}')">${d.label}</button>`
-    ).join('') + `<button class="btn custom" onclick="openAlcoholCustom()">Custom units</button>`;
-  }
-  function logAlcohol(key) {
-    const drink = ALCOHOL_DRINKS.find(d => d.key === key);
-    logEntry('alcohol', drink.units, 'unit', { drink: drink.key });
-  }
-  function openAlcoholCustom() {
-    document.getElementById('alcoholCustomRow').style.display = 'block';
-    openCustomRow('alcoholCustomBtns', 'Units e.g. 3', num => {
-      logEntry('alcohol', num, 'unit', { drink: 'custom' });
-      document.getElementById('alcoholCustomRow').style.display = 'none';
-    });
-  }
-
-  // ---------- spend: category then amount ----------
-  const CUSTOM_CATS_KEY = 'ledger_custom_categories_v1';
-  function loadCustomCategories() { return JSON.parse(localStorage.getItem(CUSTOM_CATS_KEY) || '[]'); }
-  function saveCustomCategories(cats) { localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(cats)); }
-
-  let pendingCategory = null;
-  function buildSpendCategoryRow() {
-    const row = document.getElementById('spendCategoryRow');
-    const allCats = SPEND_CATEGORIES.concat(loadCustomCategories());
-    row.innerHTML = allCats.map(cat =>
-      `<button class="btn small" onclick="selectSpendCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>`
-    ).join('') + `<button class="btn custom" onclick="openNewCategory()">+ New</button>`;
-  }
-  function openNewCategory() {
-    openTextInputRow('newCategoryRow', 'New category name', name => {
-      const customCats = loadCustomCategories();
-      if (!SPEND_CATEGORIES.includes(name) && !customCats.includes(name)) {
-        customCats.push(name);
-        saveCustomCategories(customCats);
-      }
-      document.getElementById('newCategoryRow').style.display = 'none';
-      buildSpendCategoryRow();
-      selectSpendCategory(name);
-    });
-  }
-  function selectSpendCategory(cat) {
-    pendingCategory = cat;
-    document.getElementById('spendSelectedLabel').textContent = cat;
-    document.getElementById('spendAmountRow').style.display = 'block';
-    const ccy = pendingCurrency.spend;
-    const amounts = QUICK_AMOUNTS_SPEND[ccy];
-    document.getElementById('spendAmountBtns').innerHTML =
-      amounts.map(a => `<button class="btn" onclick="logSpend(${a})">${fmtCurrency(a, ccy)}</button>`).join('')
-      + `<button class="btn custom" onclick="openSpendCustom()">Custom</button>`;
-  }
-  function logSpend(amount) {
-    logEntry('spend', amount, 'money', { category: pendingCategory, currency: pendingCurrency.spend });
-    document.getElementById('spendAmountRow').style.display = 'none';
-  }
-  function openSpendCustom() {
-    openCustomRow('spendAmountBtns', 'Amount (' + fmtCurrencySymbol(pendingCurrency.spend) + ') for ' + pendingCategory, num => logSpend(num));
-  }
-
-  // ---------- subscriptions ----------
-  function renderSubsList() {
-    const subs = loadSubs();
-    const settings = loadSettings();
-    const totalDkk = subs.reduce((s, x) => s + toDkk(x, settings), 0);
-    document.getElementById('subsTotalLabel').textContent = subs.length ? `· ${fmtKr(totalDkk)}/mo` : '';
-    const list = document.getElementById('subsList');
-    if (!subs.length) { list.innerHTML = ''; return; }
-    list.innerHTML = subs.map(s => `
-      <div class="recent-row">
-        <span class="recent-desc">${s.name} <span class="recent-meta">${fmtCurrency(s.amount, s.currency)}/mo</span></span>
-        <button class="recent-del" onclick="deleteSub('${s.id}')">×</button>
-      </div>`).join('');
-  }
-  function deleteSub(id) {
-    saveSubs(loadSubs().filter(s => s.id !== id));
-    renderSubsList();
-  }
-  function openAddSub() {
-    const row = document.getElementById('subAddRow');
-    row.style.display = 'block';
-    row.innerHTML = `<div class="inline-row" style="flex-wrap:wrap;">
-      <input type="text" id="subNameInput" placeholder="Name e.g. Netflix" class="inline-input" style="flex:1 1 100%;">
-      <input type="number" id="subAmountInput" placeholder="Amount" class="inline-input" style="flex:1;">
-      <select id="subCurrencyInput" class="inline-input" style="flex:0 0 72px;">
-        <option value="DKK">kr</option>
-        <option value="GBP">£</option>
-        <option value="EUR">€</option>
-      </select>
-      <button class="btn small" onclick="submitAddSub()">Add</button>
-    </div>`;
-    document.getElementById('subNameInput').focus();
-  }
-  function submitAddSub() {
-    const name = document.getElementById('subNameInput').value.trim();
-    const amount = parseFloat(document.getElementById('subAmountInput').value);
-    const currency = document.getElementById('subCurrencyInput').value;
-    if (!name || isNaN(amount) || amount <= 0) return;
-    const subs = loadSubs();
-    subs.push({ id: makeId(), name, amount, currency });
-    saveSubs(subs);
-    document.getElementById('subAddRow').style.display = 'none';
-    renderSubsList();
-  }
-
-  // ---------- investing ----------
-  function buildInvestQuickRow() {
-    const ccy = pendingCurrency.invest;
-    const amounts = QUICK_AMOUNTS_INVEST[ccy];
-    document.getElementById('investQuickRow').innerHTML =
-      amounts.map(a => `<button class="btn" onclick="logInvest(${a})">${fmtCurrency(a, ccy)}</button>`).join('')
-      + `<button class="btn custom" onclick="openInvestCustom()">Custom</button>`;
-  }
-  function logInvest(amount) {
-    logEntry('invest', amount, 'money', { currency: pendingCurrency.invest });
-  }
-  function openInvestCustom() {
-    document.getElementById('investCustomRow').style.display = 'block';
-    openCustomRow('investCustomBtns', 'Amount (' + fmtCurrencySymbol(pendingCurrency.invest) + ')', num => {
-      logInvest(num);
-      document.getElementById('investCustomRow').style.display = 'none';
-    });
-  }
-
-  // ---------- reflect ----------
-  function openReflectCustom() {
-    document.getElementById('reflectCustomRow').style.display = 'block';
-    openCustomRow('reflectCustomBtns', 'Minutes', num => {
-      logEntry('reflect', num, 'min');
-      document.getElementById('reflectCustomRow').style.display = 'none';
-    });
-  }
-
-  // ---------- exercise: activity then duration ----------
-  let pendingActivity = null;
-  function buildExerciseActivityRow() {
-    const row = document.getElementById('exerciseActivityRow');
-    row.innerHTML = EXERCISE_ACTIVITIES.map(a =>
-      `<button class="btn small" onclick="selectActivity('${a.key}')">${a.label}</button>`
-    ).join('');
-  }
-  function selectActivity(key) {
-    pendingActivity = EXERCISE_ACTIVITIES.find(a => a.key === key);
-    document.getElementById('exerciseSelectedLabel').textContent = pendingActivity.label;
-    document.getElementById('exerciseDurationRow').style.display = 'block';
-    document.getElementById('exerciseDurationBtns').innerHTML =
-      DURATION_QUICK.map(m => `<button class="btn" onclick="logExercise(${m})">${m}</button>`).join('')
-      + `<button class="btn custom" onclick="openExerciseCustom()">Custom</button>`;
-  }
-  function logExercise(minutes) {
-    logEntry('exercise', minutes, 'min', { activity: pendingActivity.key, mode: pendingActivity.mode });
-    document.getElementById('exerciseDurationRow').style.display = 'none';
-  }
-  function openExerciseCustom() {
-    openCustomRow('exerciseDurationBtns', 'Minutes of ' + pendingActivity.label, num => logExercise(num));
-  }
-
-  // ---------- date helpers ----------
-  function startOfWeek(d) {
-    const date = new Date(d);
-    const day = (date.getDay() + 6) % 7;
-    date.setDate(date.getDate() - day);
-    date.setHours(0,0,0,0);
-    return date;
-  }
-  function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
-  function sumSince(entries, type, sinceDate, settings) {
-    return entries.filter(e => e.type === type && e.ts >= sinceDate.getTime()).reduce((s,e) => s + toDkk(e, settings), 0);
-  }
-  function sumRange(entries, type, start, end, settings) {
-    return entries.filter(e => e.type === type && e.ts >= start.getTime() && e.ts < end.getTime()).reduce((s,e) => s + toDkk(e, settings), 0);
-  }
-
-  // ---------- weekly / monthly auto-summary ----------
-  const SUMMARY_STATE_KEY = 'ledger_summary_state_v1';
-  const WEEKS_PER_MONTH = 4.345;
-  function loadSummaryState() { return JSON.parse(localStorage.getItem(SUMMARY_STATE_KEY) || '{}'); }
-  function saveSummaryState(s) { localStorage.setItem(SUMMARY_STATE_KEY, JSON.stringify(s)); }
-  function weekKey(d) { return startOfWeek(d).toISOString().slice(0,10); }
-  function monthKey(d) { return d.getFullYear() + '-' + (d.getMonth()+1); }
-
-  function buildPeriodInsights(entries, settings, subs, start, end, isMonth) {
-    const alcoholTotal = sumRange(entries, 'alcohol', start, end, settings);
-    const exerciseTotal = sumRange(entries, 'exercise', start, end, settings);
-    const spendTotal = sumRange(entries, 'spend', start, end, settings);
-    const investTotal = sumRange(entries, 'invest', start, end, settings);
-    const reflectTotal = sumRange(entries, 'reflect', start, end, settings);
-
-    const alcoholTarget = isMonth ? NHS_ALCOHOL_WEEKLY * WEEKS_PER_MONTH : NHS_ALCOHOL_WEEKLY;
-    const exerciseTarget = isMonth ? NHS_EXERCISE_WEEKLY * WEEKS_PER_MONTH : NHS_EXERCISE_WEEKLY;
-    const spendTarget = isMonth ? settings.spendBudget * WEEKS_PER_MONTH : settings.spendBudget;
-    const investTarget = isMonth ? settings.investTarget : settings.investTarget / WEEKS_PER_MONTH;
-    const reflectTarget = isMonth ? settings.reflectTarget * WEEKS_PER_MONTH : settings.reflectTarget;
-
-    const periodEntries = entries.filter(e => e.type === 'spend' && e.ts >= start.getTime() && e.ts < end.getTime());
-    const byCategory = {};
-    periodEntries.forEach(e => { byCategory[e.category||'Other'] = (byCategory[e.category||'Other']||0) + toDkk(e, settings); });
-    const topCategory = Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0];
-
-    const lines = [];
-    lines.push(`🍺 ${alcoholTotal.toFixed(1)} units (${alcoholTotal <= alcoholTarget ? 'within' : 'over'} the ${Math.round(alcoholTarget)}-unit guidance)`);
-    lines.push(`🏃 ${Math.round(exerciseTotal)} min active (${exerciseTotal >= exerciseTarget ? 'met' : Math.round(exerciseTarget-exerciseTotal)+' min short of'} guidance)`);
-    lines.push(`💷 ${fmtKr(spendTotal)} spent (budget ${fmtKr(spendTarget)})${topCategory ? ' · most on ' + topCategory[0] : ''}`);
-    lines.push(`📈 ${fmtKr(investTotal)} invested (target ${fmtKr(investTarget)})`);
-    lines.push(`🧭 ${formatMinutes(reflectTotal)} reflecting (target ${formatMinutes(reflectTarget)})`);
-    return lines;
-  }
-
-  function checkAndShowSummary() {
-    const entries = loadEntries();
-    const settings = loadSettings();
-    const subs = loadSubs();
-    const state = loadSummaryState();
-    const now = new Date();
-    const thisWeekStart = startOfWeek(now);
-    const thisMonthStart = startOfMonth(now);
-    const thisWeekKey = weekKey(now);
-    const thisMonthKey = monthKey(now);
-
-    const prevWeekStart = new Date(thisWeekStart); prevWeekStart.setDate(prevWeekStart.getDate()-7);
-    const prevMonthEndDate = new Date(thisMonthStart); prevMonthEndDate.setDate(prevMonthEndDate.getDate()-1);
-    const prevMonthStart = startOfMonth(prevMonthEndDate);
-
-    let period = null;
-    if (state.lastMonthShown !== thisMonthKey && entries.some(e => e.ts >= prevMonthStart.getTime() && e.ts < thisMonthStart.getTime())) {
-      period = { start: prevMonthStart, end: thisMonthStart, isMonth: true, label: prevMonthStart.toLocaleDateString('en-GB', {month:'long', year:'numeric'}) };
-      state.lastMonthShown = thisMonthKey;
-    } else if (state.lastWeekShown !== thisWeekKey && entries.some(e => e.ts >= prevWeekStart.getTime() && e.ts < thisWeekStart.getTime())) {
-      period = { start: prevWeekStart, end: thisWeekStart, isMonth: false, label: 'last week' };
-      state.lastWeekShown = thisWeekKey;
-    }
-    if (!period) return;
-
-    saveSummaryState(state);
-    const lines = buildPeriodInsights(entries, settings, subs, period.start, period.end, period.isMonth);
-    document.getElementById('summaryCard').innerHTML = `
-      <div class="summary-card">
-        <button class="summary-close" onclick="document.getElementById('summaryCard').innerHTML=''">×</button>
-        <h3>${period.isMonth ? '📅 ' + period.label : '📅 Your week in review'}</h3>
-        <ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul>
-      </div>`;
-  }
-
-  // ---------- log view progress ----------
-  function refreshLogView() {
-    const entries = loadEntries();
-    const settings = loadSettings();
-    const weekStart = startOfWeek(new Date());
-    const monthStart = startOfMonth(new Date());
-
-    const alcoholWk = sumSince(entries, 'alcohol', weekStart, settings);
-    const exerciseWk = sumSince(entries, 'exercise', weekStart, settings);
-    const spendWk = sumSince(entries, 'spend', weekStart, settings);
-    const investMo = sumSince(entries, 'invest', monthStart, settings);
-    const reflectWk = sumSince(entries, 'reflect', weekStart, settings);
-
-    document.getElementById('alcoholProgress').innerHTML = `<b>${alcoholWk}</b> / ${NHS_ALCOHOL_WEEKLY} units this wk`;
-    document.getElementById('exerciseProgress').innerHTML = `<b>${exerciseWk}</b> / ${NHS_EXERCISE_WEEKLY} min this wk`;
-    document.getElementById('spendProgress').innerHTML = `<b>${fmtKr(spendWk)}</b> / ${settings.spendBudget} kr this wk`;
-    document.getElementById('investProgress').innerHTML = `<b>${fmtKr(investMo)}</b> / ${settings.investTarget} kr this mo`;
-    document.getElementById('reflectProgress').innerHTML = `<b>${formatMinutes(reflectWk)}</b> / ${formatMinutes(settings.reflectTarget)} this wk`;
-    renderRecentList();
-    renderSubsList();
-  }
-
-  // ---------- report view ----------
-  function last7Days() {
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
-      days.push(d);
-    }
-    return days;
-  }
-  function dailyTotals(entries, type, days, settings) {
-    return days.map(d => {
-      const next = new Date(d); next.setDate(d.getDate()+1);
-      return entries.filter(e => e.type===type && e.ts >= d.getTime() && e.ts < next.getTime()).reduce((s,e) => s + toDkk(e, settings), 0);
-    });
-  }
-  function renderBarChart(totals, target, days) {
-    const max = Math.max(...totals, target, 1);
-    let targetPct = Math.min(100, (target / max) * 100);
-    let bars = totals.map((v, i) => {
-      const h = Math.max(2, (v / max) * 100);
-      const letter = days ? days[i].toLocaleDateString('en-GB', { weekday: 'narrow' }) : '';
-      return `<div class="bar-wrap"><div class="bar filled" style="height:${h}%;"></div><div class="bar-day">${letter}</div></div>`;
-    }).join('');
-    return `<div class="barbox"><div class="target-line" style="bottom:${targetPct}%"></div>${bars}</div>`;
-  }
-  function renderBreakdown(pairs) {
-    const max = Math.max(...pairs.map(p => p[1]), 1);
-    return `<div class="breakdown">` + pairs.map(([label, val]) => `
-      <div class="breakdown-row">
-        <div class="breakdown-name">${label}</div>
-        <div class="breakdown-track"><div class="breakdown-fill" style="width:${(val/max)*100}%;"></div></div>
-        <div class="breakdown-val">${val}</div>
-      </div>`).join('') + `</div>`;
-  }
-
-  // ---------- export report as text for Claude analysis ----------
-  function buildReportText() {
-    const entries = loadEntries();
-    const settings = loadSettings();
-    const weekStart = startOfWeek(new Date());
-    const monthStart = startOfMonth(new Date());
-
-    const alcoholWk = sumSince(entries, 'alcohol', weekStart, settings);
-    const exerciseWk = sumSince(entries, 'exercise', weekStart, settings);
-    const spendWk = sumSince(entries, 'spend', weekStart, settings);
-    const investMo = sumSince(entries, 'invest', monthStart, settings);
-    const reflectWk = sumSince(entries, 'reflect', weekStart, settings);
-
-    const weekSpendEntries = entries.filter(e => e.type==='spend' && e.ts >= weekStart.getTime());
-    const byCategory = {};
-    weekSpendEntries.forEach(e => { byCategory[e.category||'Other'] = (byCategory[e.category||'Other']||0) + toDkk(e, settings); });
-    const catLines = Object.entries(byCategory).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `  - ${k}: ${fmtKr(v)}`).join('\n');
-
-    const weekExerciseEntries = entries.filter(e => e.type==='exercise' && e.ts >= weekStart.getTime());
-    const cardioMin = weekExerciseEntries.filter(e=>e.mode==='cardio').reduce((s,e)=>s+e.amount,0);
-    const strengthMin = weekExerciseEntries.filter(e=>e.mode==='strength').reduce((s,e)=>s+e.amount,0);
-
-    const subs = loadSubs();
-    const subsTotalDkk = subs.reduce((s,x) => s + toDkk(x, settings), 0);
-
-    const notedThisMonth = entries
-      .filter(e => e.type === 'spend' && e.comment && e.ts >= monthStart.getTime())
-      .sort((a,b) => toDkk(b, settings) - toDkk(a, settings));
-    const notedLines = notedThisMonth.map(e => `  - ${e.category||'Other'} ${fmtCurrency(e.amount, e.currency||'DKK')} — "${e.comment}"`).join('\n');
-
-    const monthLabel = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-
-    return `Fun Police — snapshot (${monthLabel})
-
-ALCOHOL: ${alcoholWk.toFixed(1)} units this week (NHS guidance: ${NHS_ALCOHOL_WEEKLY}/week)
-EXERCISE: ${Math.round(exerciseWk)} min this week (guidance: ${NHS_EXERCISE_WEEKLY}/week) — cardio ${cardioMin}m, strength ${strengthMin}m
-SPEND: ${fmtKr(spendWk)} this week (budget ${fmtKr(settings.spendBudget)})
-By category this week:
-${catLines || '  (none logged yet)'}
-Subscriptions: ${fmtKr(subsTotalDkk)}/month (${subs.length} active)
-Notable spends this month (with notes):
-${notedLines || '  (none noted)'}
-INVESTING: ${fmtKr(investMo)} this month (target ${fmtKr(settings.investTarget)})
-REFLECT: ${formatMinutes(reflectWk)} this week (target ${formatMinutes(settings.reflectTarget)})`;
-  }
-
-  function copyReportForAnalysis() {
-    const text = buildReportText();
-    const btn = document.getElementById('copyReportBtn');
-    const original = btn.textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = '✅ Copied — paste into a chat with Claude';
-      setTimeout(() => { btn.textContent = original; }, 3000);
-    }).catch(() => {
-      btn.textContent = '⚠️ Could not copy — try again';
-      setTimeout(() => { btn.textContent = original; }, 3000);
-    });
-  }
-
-  function renderReport() {
-    const entries = loadEntries();
-    const settings = loadSettings();
-    const days = last7Days();
-    const weekStart = startOfWeek(new Date());
-    const monthStart = startOfMonth(new Date());
-
-    const alcoholDaily = dailyTotals(entries, 'alcohol', days, settings);
-    const exerciseDaily = dailyTotals(entries, 'exercise', days, settings);
-    const spendDaily = dailyTotals(entries, 'spend', days, settings);
-
-    const alcoholWk = alcoholDaily.reduce((a,b)=>a+b,0);
-    const exerciseWk = exerciseDaily.reduce((a,b)=>a+b,0);
-    const spendWk = spendDaily.reduce((a,b)=>a+b,0);
-    const investMo = sumSince(entries, 'invest', monthStart, settings);
-
-    const weekSpendEntries = entries.filter(e => e.type==='spend' && e.ts >= weekStart.getTime());
-    const spendByCategory = {};
-    weekSpendEntries.forEach(e => { spendByCategory[e.category||'Other'] = (spendByCategory[e.category||'Other']||0) + toDkk(e, settings); });
-    const spendPairs = Object.entries(spendByCategory).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k, fmtKr(v)]);
-
-    const weekExerciseEntries = entries.filter(e => e.type==='exercise' && e.ts >= weekStart.getTime());
-    const cardioMin = weekExerciseEntries.filter(e=>e.mode==='cardio').reduce((s,e)=>s+e.amount,0);
-    const strengthMin = weekExerciseEntries.filter(e=>e.mode==='strength').reduce((s,e)=>s+e.amount,0);
-    const byActivity = {};
-    weekExerciseEntries.forEach(e => {
-      const label = (EXERCISE_ACTIVITIES.find(a=>a.key===e.activity)||{label:'Other'}).label;
-      byActivity[label] = (byActivity[label]||0) + e.amount;
-    });
-    const activityPairs = Object.entries(byActivity).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k, v+'m']);
-
-    const weekAlcoholEntries = entries.filter(e => e.type==='alcohol' && e.ts >= weekStart.getTime());
+    // weekday + drink breakdown (scored weeks only)
+    const scored = entries.filter(e => { const i = weekIndex(new Date(e.ts)); return i >= 0 && i < WEEKS; });
+    const dow = [0, 0, 0, 0, 0, 0, 0];
     const byDrink = {};
-    weekAlcoholEntries.forEach(e => {
-      const label = (ALCOHOL_DRINKS.find(d=>d.key===e.drink)||{label:'Custom'}).label;
-      byDrink[label] = (byDrink[label]||0) + e.amount;
+    scored.forEach(e => {
+      dow[(new Date(e.ts).getDay() + 6) % 7] += e.amount;
+      const n = drinkName(e);
+      byDrink[n] = byDrink[n] || { u: 0, c: 0 };
+      byDrink[n].u += e.amount; byDrink[n].c += 1;
     });
-    const drinkPairs = Object.entries(byDrink).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k, v.toFixed(1)+'u']);
 
-    const subs = loadSubs();
-    const subsTotalDkk = subs.reduce((s,x) => s + toDkk(x, settings), 0);
-    const subsNote = subs.length ? `📎 Subscriptions: ${fmtKr(subsTotalDkk)}/mo (${subs.length} active)` : '';
+    const dowEl = document.getElementById('dowChart');
+    const dmax = Math.max(...dow);
+    if (!dmax) dowEl.innerHTML = `<div class="empty">Nothing logged in 2027 yet.</div>`;
+    else {
+      const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      dowEl.innerHTML = `<div class="dow">` + dow.map((v, i) =>
+        `<div class="dow-col"><div class="dow-val">${v ? r1(v) : ''}</div><div class="dow-bar ${v === dmax ? 'top' : ''}" style="height:${Math.max(2, v / dmax * 70)}px"></div><div class="dow-lab">${names[i]}</div></div>`
+      ).join('') + `</div>`;
+    }
 
-    const notedThisMonth = entries
-      .filter(e => e.type === 'spend' && e.comment && e.ts >= monthStart.getTime())
-      .sort((a,b) => toDkk(b, settings) - toDkk(a, settings))
-      .slice(0, 15);
-    const notedHtml = notedThisMonth.length ? `
-      <div class="sub-row">
-        <div class="sub-row-label">🔍 Notable spends this month (biggest first)</div>
-        ${notedThisMonth.map(e => `<div class="recent-row"><span class="recent-desc">${e.category || 'Other'} <span class="recent-meta">${fmtCurrency(e.amount, e.currency||'DKK')}</span><br><span class="recent-meta" style="font-style:italic;">"${e.comment}"</span></span></div>`).join('')}
-      </div>` : '';
-
-    const alcoholMsg = alcoholWk <= NHS_ALCOHOL_WEEKLY ? 'Within NHS guidance.' : `${(alcoholWk - NHS_ALCOHOL_WEEKLY).toFixed(1)} units over guidance — worth a lighter week next.`;
-    const exerciseMsg = exerciseWk >= NHS_EXERCISE_WEEKLY ? 'Guidance met — nice work.' : `${NHS_EXERCISE_WEEKLY - exerciseWk} min short of the weekly guidance.`;
-    const spendMsg = spendWk <= settings.spendBudget ? `${fmtKr(settings.spendBudget - spendWk)} left in this week's budget.` : `${fmtKr(spendWk - settings.spendBudget)} over budget this week.`;
-    const investMsg = investMo >= settings.investTarget ? 'On plan for the month.' : `${fmtKr(settings.investTarget - investMo)} short of this month's target.`;
-
-    const reflectDaily = dailyTotals(entries, 'reflect', days, settings);
-    const reflectWk = reflectDaily.reduce((a,b)=>a+b,0);
-    const reflectMsg = reflectWk >= settings.reflectTarget ? 'Target hit — nice habit.' : `${formatMinutes(settings.reflectTarget - reflectWk)} short of this week's target.`;
-
-    document.getElementById('reportContainer').innerHTML = `
-      <div class="card report-card" style="--card-accent: var(--alcohol); --card-bg: var(--alcohol-bg);">
-        <div class="report-title"><span class="name">🍺 Alcohol</span></div>
-        <div class="report-total">${alcoholWk.toFixed(1)} <span>/ ${NHS_ALCOHOL_WEEKLY} units this week</span></div>
-        ${renderBarChart(alcoholDaily, NHS_ALCOHOL_WEEKLY, days)}
-        <div class="report-note">${alcoholMsg}</div>
-        ${drinkPairs.length ? renderBreakdown(drinkPairs) : ''}
-      </div>
-
-      <div class="card report-card" style="--card-accent: var(--exercise); --card-bg: var(--exercise-bg);">
-        <div class="report-title"><span class="name">🏃 Exercise</span></div>
-        <div class="report-total">${exerciseWk} <span>/ ${NHS_EXERCISE_WEEKLY} min this week</span></div>
-        ${renderBarChart(exerciseDaily, NHS_EXERCISE_WEEKLY, days)}
-        <div class="report-note">${exerciseMsg} · Cardio ${cardioMin}m, Strength ${strengthMin}m</div>
-        ${activityPairs.length ? renderBreakdown(activityPairs) : ''}
-      </div>
-
-      <div class="card report-card" style="--card-accent: var(--spend); --card-bg: var(--spend-bg);">
-        <div class="report-title"><span class="name">💷 Spend</span></div>
-        <div class="report-total">${fmtKr(spendWk)} <span>/ ${settings.spendBudget} kr this week</span></div>
-        ${renderBarChart(spendDaily, settings.spendBudget, days)}
-        <div class="report-note">${spendMsg}</div>
-        ${spendPairs.length ? renderBreakdown(spendPairs) : ''}
-        ${subsNote ? `<div class="report-note">${subsNote}</div>` : ''}
-        ${notedHtml}
-      </div>
-
-      <div class="card report-card" style="--card-accent: var(--invest); --card-bg: var(--invest-bg);">
-        <div class="report-title"><span class="name">📈 Investing</span></div>
-        <div class="report-total">${fmtKr(investMo)} <span>/ ${settings.investTarget} kr this month</span></div>
-        <div class="report-note">${investMsg}</div>
-      </div>
-
-      <div class="card report-card" style="--card-accent: var(--reflect); --card-bg: var(--reflect-bg);">
-        <div class="report-title"><span class="name">🧭 Reflect</span></div>
-        <div class="report-total">${formatMinutes(reflectWk)} <span>/ ${formatMinutes(settings.reflectTarget)} this week</span></div>
-        ${renderBarChart(reflectDaily, settings.reflectTarget, days)}
-        <div class="report-note">${reflectMsg}</div>
-      </div>
-    `;
+    const bdEl = document.getElementById('drinkBreakdown');
+    const pairs = Object.entries(byDrink).sort((a, b) => b[1].u - a[1].u);
+    if (!pairs.length) bdEl.innerHTML = `<div class="empty">Nothing logged in 2027 yet.</div>`;
+    else {
+      const m = pairs[0][1].u;
+      bdEl.innerHTML = pairs.map(([n, v]) =>
+        `<div class="breakdown-row"><div class="breakdown-name">${n}</div><div class="breakdown-track"><div class="breakdown-fill" style="width:${v.u / m * 100}%"></div></div><div class="breakdown-val">${v.c}× · ${r1(v.u)}u</div></div>`
+      ).join('');
+    }
   }
 
-  // ---------- view switching ----------
-  function switchView(name) {
-    document.getElementById('view-log').classList.toggle('active', name==='log');
-    document.getElementById('view-report').classList.toggle('active', name==='report');
-    document.getElementById('tab-log').classList.toggle('active', name==='log');
-    document.getElementById('tab-report').classList.toggle('active', name==='report');
-    if (name === 'report') renderReport();
+  // ---------- copy / reset ----------
+  function buildCopyText() {
+    const entries = alcoholEntries(), n = nowDate();
+    const S = computeSeason(entries, n);
+    const L = [];
+    L.push(`Fun Police — 2027 alcohol snapshot (${n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })})`);
+    L.push(`Goal: ${TARGET} of ${WEEKS} weeks within ${LIMIT} units (weeks run Mon–Sun, week 1 = 4 Jan 2027)`);
+    L.push(`Completed weeks within limit: ${S.within}/${S.completed} · slips used ${S.slipsUsed} of ${S.slipsAllowed}`);
+    L.push(`Streak: ${S.streak} weeks (best ${S.best})`);
+    if (S.state === 'live') L.push(`Current week (W${S.idx + 1}): ${S.currentTotal}/${LIMIT} units`);
+    const shown = S.state === 'live' ? S.idx : S.state === 'done' ? WEEKS - 1 : -1;
+    if (shown >= 0) {
+      L.push('Weekly units:');
+      for (let i = 0; i <= shown; i++) L.push(`  W${i + 1} (${fmtRange(i)}): ${S.totals[i]}u ${i < S.completed ? (S.totals[i] <= LIMIT ? '✓' : '✗') : '(in progress)'}`);
+    }
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], dow = [0, 0, 0, 0, 0, 0, 0], byDrink = {};
+    entries.forEach(e => {
+      const i = weekIndex(new Date(e.ts)); if (i < 0 || i >= WEEKS) return;
+      dow[(new Date(e.ts).getDay() + 6) % 7] += e.amount;
+      const nm = drinkName(e); byDrink[nm] = byDrink[nm] || { u: 0, c: 0 }; byDrink[nm].u += e.amount; byDrink[nm].c++;
+    });
+    L.push('Units by weekday: ' + names.map((nm, i) => `${nm} ${r1(dow[i])}`).join(', '));
+    L.push('By drink: ' + (Object.entries(byDrink).map(([nm, v]) => `${nm} ${v.c}× (${r1(v.u)}u)`).join(', ') || 'none yet'));
+    return L.join('\n');
+  }
+  function copyForClaude() {
+    const btn = document.getElementById('copyBtn'), orig = btn.textContent;
+    const done = msg => { btn.textContent = msg; setTimeout(() => { btn.textContent = orig; }, 3000); };
+    if (!navigator.clipboard) { done('⚠️ Copy not supported here'); return; }
+    navigator.clipboard.writeText(buildCopyText()).then(() => done('✅ Copied — paste into a chat with Claude')).catch(() => done('⚠️ Could not copy — try again'));
   }
 
-  // ---------- settings dialog ----------
-  function openSettings() {
-    const s = loadSettings();
-    document.getElementById('setSpendBudget').value = s.spendBudget;
-    document.getElementById('setInvestTarget').value = s.investTarget;
-    document.getElementById('setReflectTarget').value = s.reflectTarget;
-    document.getElementById('setGbpRate').value = s.gbpToDkk;
-    document.getElementById('setEurRate').value = s.eurToDkk;
-    document.getElementById('settingsDialog').showModal();
-  }
-  function closeSettings() { document.getElementById('settingsDialog').close(); }
-  function saveSettings() {
-    const s = {
-      spendBudget: parseFloat(document.getElementById('setSpendBudget').value) || 1000,
-      investTarget: parseFloat(document.getElementById('setInvestTarget').value) || 3000,
-      reflectTarget: parseFloat(document.getElementById('setReflectTarget').value) || 120,
-      gbpToDkk: parseFloat(document.getElementById('setGbpRate').value) || 8.7,
-      eurToDkk: parseFloat(document.getElementById('setEurRate').value) || 7.46
-    };
-    saveSettingsToStorage(s);
-    closeSettings();
-    refreshLogView();
-  }
-  let clearArmed = false;
-  function clearAllData() {
-    const btn = document.getElementById('clearDataBtn');
-    if (!clearArmed) {
-      clearArmed = true;
-      btn.textContent = 'Tap again to confirm — this can\'t be undone';
-      setTimeout(() => { clearArmed = false; btn.textContent = 'Clear all logged entries'; }, 4000);
+  let resetArmed = false;
+  function resetAll() {
+    const btn = document.getElementById('resetBtn');
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = "Tap again to confirm — this can't be undone";
+      setTimeout(() => { resetArmed = false; btn.textContent = 'Delete all logged drinks'; }, 4000);
       return;
     }
-    clearArmed = false;
-    saveEntries([]);
-    btn.textContent = 'Clear all logged entries';
-    closeSettings();
-    refreshLogView();
-    if (document.getElementById('view-report').classList.contains('active')) renderReport();
+    resetArmed = false;
+    saveAll(loadAll().filter(e => e.type !== 'alcohol'));
+    btn.textContent = 'Delete all logged drinks';
+    renderAll();
   }
 
-  // ---------- init ----------
-  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  buildAlcoholDrinkRow();
-  buildCurrencyRow('spendCurrencyRow', 'spend');
-  buildSpendCategoryRow();
-  buildCurrencyRow('investCurrencyRow', 'invest');
-  buildInvestQuickRow();
-  buildExerciseActivityRow();
-  refreshLogView();
-  checkAndShowSummary();
+  // ---------- view switching & init ----------
+  function switchView(name) {
+    document.getElementById('view-log').classList.toggle('active', name === 'log');
+    document.getElementById('view-season').classList.toggle('active', name === 'season');
+    document.getElementById('tab-log').classList.toggle('active', name === 'log');
+    document.getElementById('tab-season').classList.toggle('active', name === 'season');
+    window.scrollTo(0, 0);
+    renderAll();
+  }
+
+  function renderAll() {
+    const S = computeSeason(alcoholEntries(), nowDate());
+    document.getElementById('todayLabel').textContent = nowDate().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    renderScore(S);
+    renderWeekCard(S);
+    renderRecent();
+    renderSeason();
+  }
+
+  renderAbvRow();
+  renderDrinkButtons();
+  renderDayRow();
+  renderAll();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { selWeek = null; renderDayRow(); renderAll(); } });
 </script>
 
 </body>
